@@ -1,0 +1,85 @@
+<Window x:Class="ExplorerBridge.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ExplorerBridge Settings"
+        Width="520"
+        Height="460"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ExplorerBridge.SurfaceBrush}">
+    <Border Padding="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0"
+                       Text="Settings"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+
+            <Border Grid.Row="1"
+                    Margin="0,18,0,0"
+                    Padding="14"
+                    Background="{StaticResource ExplorerBridge.PanelBrush}"
+                    BorderBrush="#343B44"
+                    BorderThickness="1"
+                    CornerRadius="6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Show external drives" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ShowDrivesHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,8,0,0" Text="Capture Explorer path" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Text="{Binding CapturePathHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,8,0,0" Text="Open captured path" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Text="{Binding OpenPathHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+                    <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,8,0,0" Text="Quick jump" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Text="{Binding QuickJumpHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="2" Margin="0,18,0,0">
+                <CheckBox Content="Enable drive launcher"
+                          IsChecked="{Binding EnableDriveLauncher}" />
+                <CheckBox Content="Enable path sync"
+                          IsChecked="{Binding EnablePathSync}" />
+                <CheckBox Content="Show toast notifications"
+                          IsChecked="{Binding ShowToastNotifications}" />
+                <CheckBox Content="Open paths in a new Explorer window"
+                          IsChecked="{Binding OpenInNewWindowDefault}" />
+                <TextBlock Margin="0,18,0,0"
+                           Text="{Binding StatusMessage}"
+                           Foreground="{StaticResource ExplorerBridge.AccentBrush}" />
+            </StackPanel>
+
+            <DockPanel Grid.Row="3" LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Content="Clear Recent Paths"
+                        Command="{Binding ClearRecentPathsCommand}" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button MinWidth="82"
+                            Content="Save"
+                            Command="{Binding SaveCommand}" />
+                    <Button MinWidth="82"
+                            Margin="8,0,0,0"
+                            Content="Close"
+                            Click="Close_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>
