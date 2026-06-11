@@ -1,0 +1,71 @@
+<Window x:Class="ExplorerBridge.Views.TextInputWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+        Title="ExplorerBridge"
+        Icon="{StaticResource ExplorerBridge.AppIconImage}"
+        Width="420"
+        Height="210"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource ExplorerBridge.AppBackgroundBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+    <Border Margin="16"
+            Padding="18"
+            Background="{StaticResource ExplorerBridge.SurfaceBrush}"
+            BorderBrush="{StaticResource ExplorerBridge.BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource ExplorerBridge.SmallHeaderIconStyle}">
+                    <Image Source="{StaticResource ExplorerBridge.AppIconImage}"
+                           Style="{StaticResource ExplorerBridge.SmallHeaderImageStyle}" />
+                </Border>
+                <TextBlock x:Name="TitleText"
+                           Text="Enter value"
+                           Style="{StaticResource ExplorerBridge.WindowTitleTextStyle}" />
+            </StackPanel>
+            <TextBlock x:Name="MessageText"
+                       Grid.Row="1"
+                       Margin="0,4,0,12"
+                       Text="Value"
+                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+            <TextBox x:Name="ValueBox"
+                     Grid.Row="2"
+                     VerticalAlignment="Top" />
+            <StackPanel Grid.Row="3"
+                        Margin="0,16,0,0"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+                <Button MinWidth="82"
+                        Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                        Click="Ok_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:IconBlock Icon="Check"
+                                      Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                        <TextBlock Text="OK" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="82"
+                        Margin="8,0,0,0"
+                        Click="Cancel_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:IconBlock Icon="Xmark"
+                                      Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                        <TextBlock Text="Cancel" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

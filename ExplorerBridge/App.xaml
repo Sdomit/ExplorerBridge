@@ -1,25 +1,314 @@
-﻿<Application x:Class="ExplorerBridge.App"
+<Application x:Class="ExplorerBridge.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+             xmlns:utilities="clr-namespace:ExplorerBridge.Utilities">
     <Application.Resources>
-        <SolidColorBrush x:Key="ExplorerBridge.SurfaceBrush" Color="#191C20" />
-        <SolidColorBrush x:Key="ExplorerBridge.PanelBrush" Color="#24282E" />
+        <BooleanToVisibilityConverter x:Key="ExplorerBridge.BooleanToVisibilityConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <utilities:QuickPaletteKindIconConverter x:Key="ExplorerBridge.QuickPaletteKindIconConverter" />
+        <BitmapImage x:Key="ExplorerBridge.AppIconImage"
+                     UriSource="pack://application:,,,/Assets/pendrive.png" />
+
+        <SolidColorBrush x:Key="ExplorerBridge.AppBackgroundBrush" Color="#0E1115" />
+        <SolidColorBrush x:Key="ExplorerBridge.SurfaceBrush" Color="#191D22" />
+        <SolidColorBrush x:Key="ExplorerBridge.PanelBrush" Color="#222831" />
+        <SolidColorBrush x:Key="ExplorerBridge.ControlBrush" Color="#11161B" />
+        <SolidColorBrush x:Key="ExplorerBridge.ControlHoverBrush" Color="#303742" />
         <SolidColorBrush x:Key="ExplorerBridge.AccentBrush" Color="#4DA3FF" />
+        <SolidColorBrush x:Key="ExplorerBridge.AccentSoftBrush" Color="#122D45" />
         <SolidColorBrush x:Key="ExplorerBridge.TextBrush" Color="#F3F6FA" />
         <SolidColorBrush x:Key="ExplorerBridge.MutedTextBrush" Color="#AAB2BD" />
+        <SolidColorBrush x:Key="ExplorerBridge.SubtleTextBrush" Color="#778290" />
+        <SolidColorBrush x:Key="ExplorerBridge.BorderBrush" Color="#3A414A" />
+        <SolidColorBrush x:Key="ExplorerBridge.BorderSoftBrush" Color="#343D48" />
+        <SolidColorBrush x:Key="ExplorerBridge.DangerBrush" Color="#FFB8C2" />
+        <SolidColorBrush x:Key="ExplorerBridge.DangerSurfaceBrush" Color="#3A2428" />
 
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="#303640" />
+        <DropShadowEffect x:Key="ExplorerBridge.WindowShadowEffect"
+                          BlurRadius="32"
+                          Direction="270"
+                          Opacity="0.38"
+                          ShadowDepth="12"
+                          Color="#000000" />
+
+        <Style x:Key="ExplorerBridge.WindowTitleTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LineHeight" Value="28" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SectionTitleTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.CaptionTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.MutedTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.HeaderIconChromeStyle" TargetType="{x:Type Border}">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.AccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="#27445F" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SmallHeaderIconStyle"
+               TargetType="{x:Type Border}"
+               BasedOn="{StaticResource ExplorerBridge.HeaderIconChromeStyle}">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.HeaderImageStyle" TargetType="{x:Type Image}">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SmallHeaderImageStyle"
+               TargetType="{x:Type Image}"
+               BasedOn="{StaticResource ExplorerBridge.HeaderImageStyle}">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.HeaderIconStyle" TargetType="{x:Type fa:IconBlock}">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Foreground" Value="#9CD0FF" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SmallIconStyle"
+               TargetType="{x:Type fa:IconBlock}"
+               BasedOn="{StaticResource ExplorerBridge.HeaderIconStyle}">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.ButtonIconStyle" TargetType="{x:Type fa:IconBlock}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground"
+                    Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.IconOnlyButtonIconStyle"
+               TargetType="{x:Type fa:IconBlock}"
+               BasedOn="{StaticResource ExplorerBridge.ButtonIconStyle}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SearchIconStyle" TargetType="{x:Type fa:IconBlock}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.SubtleTextBrush}" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.EmptyStateIconStyle"
+               TargetType="{x:Type fa:IconBlock}"
+               BasedOn="{StaticResource ExplorerBridge.HeaderIconStyle}">
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.ButtonBaseStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.ControlHoverBrush}" />
             <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
             <Setter Property="BorderBrush" Value="#4A5563" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#38414D" />
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#5B6878" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#252B33" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.48" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <Style TargetType="CheckBox">
+        <Style TargetType="{x:Type Button}" BasedOn="{StaticResource ExplorerBridge.ButtonBaseStyle}" />
+
+        <Style x:Key="ExplorerBridge.PrimaryButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource ExplorerBridge.ButtonBaseStyle}">
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.AccentBrush}" />
+            <Setter Property="BorderBrush" Value="#72B8FF" />
+            <Setter Property="Foreground" Value="#08111A" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.QuietButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource ExplorerBridge.ButtonBaseStyle}">
+            <Setter Property="Background" Value="#252B33" />
+            <Setter Property="BorderBrush" Value="{StaticResource ExplorerBridge.BorderBrush}" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.DangerButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource ExplorerBridge.ButtonBaseStyle}">
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.DangerSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="#7A3B45" />
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.DangerBrush}" />
+        </Style>
+
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{StaticResource ExplorerBridge.BorderBrush}" />
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.ControlBrush}" />
             <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
-            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="CaretBrush" Value="{StaticResource ExplorerBridge.TextBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource ExplorerBridge.AccentBrush}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource ExplorerBridge.AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Grid SnapsToDevicePixels="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter Grid.Column="0"
+                                              Margin="0,0,14,0"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                            <Border x:Name="SwitchTrack"
+                                    Grid.Column="1"
+                                    Width="44"
+                                    Height="24"
+                                    Background="{StaticResource ExplorerBridge.ControlHoverBrush}"
+                                    BorderBrush="#4A5563"
+                                    BorderThickness="1"
+                                    CornerRadius="12">
+                                <Ellipse x:Name="SwitchKnob"
+                                         Width="18"
+                                         Height="18"
+                                         Margin="3,0,0,0"
+                                         HorizontalAlignment="Left"
+                                         VerticalAlignment="Center"
+                                         Fill="{StaticResource ExplorerBridge.MutedTextBrush}" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="#1B5F98" />
+                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{StaticResource ExplorerBridge.AccentBrush}" />
+                                <Setter TargetName="SwitchKnob" Property="Fill" Value="#D8ECFF" />
+                                <Setter TargetName="SwitchKnob" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="SwitchKnob" Property="Margin" Value="0,0,3,0" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="#72B8FF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type ProgressBar}">
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.AccentBrush}" />
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.ControlBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                        <Grid x:Name="TemplateRoot" SnapsToDevicePixels="True">
+                            <Border x:Name="PART_Track"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="4" />
+                            <Decorator x:Name="PART_Indicator"
+                                       HorizontalAlignment="Left">
+                                <Border Background="{TemplateBinding Foreground}"
+                                        CornerRadius="4" />
+                            </Decorator>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Application.Resources>
 </Application>

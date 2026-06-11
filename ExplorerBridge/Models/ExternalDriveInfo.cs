@@ -27,10 +27,24 @@ public sealed class ExternalDriveInfo
 
     public string Model { get; init; } = string.Empty;
 
+    public bool IsFavorite { get; set; }
+
+    public string Alias { get; set; } = string.Empty;
+
     public double FreePercentage =>
         TotalSizeBytes <= 0 ? 0 : Math.Round((double)FreeSpaceBytes / TotalSizeBytes * 100, 1);
 
+    public double UsedPercentage =>
+        TotalSizeBytes <= 0 ? 0 : Math.Round((double)(TotalSizeBytes - FreeSpaceBytes) / TotalSizeBytes * 100, 1);
+
     public string DisplayName =>
+        !string.IsNullOrWhiteSpace(Alias)
+            ? Alias
+            : string.IsNullOrWhiteSpace(VolumeLabel)
+                ? RootPath
+                : $"{DriveLetter} {VolumeLabel}";
+
+    public string SecondaryDisplayName =>
         string.IsNullOrWhiteSpace(VolumeLabel) ? RootPath : $"{DriveLetter} {VolumeLabel}";
 
     public string TotalSizeText => ByteFormatter.Format(TotalSizeBytes);
@@ -38,4 +52,59 @@ public sealed class ExternalDriveInfo
     public string FreeSpaceText => ByteFormatter.Format(FreeSpaceBytes);
 
     public string DriveTypeText => DriveType.ToString();
+
+    public string FavoriteText => IsFavorite ? "Unpin" : "Pin";
+
+    public string DeviceCategory => ClassifyDeviceCategory(DetectedType, InterfaceType, DriveType);
+
+    public int DeviceCategorySortOrder => DeviceCategory switch
+    {
+        "HDD Drives" => 0,
+        "USB Devices" => 1,
+        _ => 2
+    };
+
+    public string CategoryBadgeText => DeviceCategory switch
+    {
+        "HDD Drives" => "HDD",
+        "USB Devices" => "USB",
+        _ => "Other"
+    };
+
+    public string CapacitySummary => $"{FreeSpaceText} free of {TotalSizeText}";
+
+    public string StorageSummary
+    {
+        get
+        {
+            var parts = new[]
+            {
+                string.IsNullOrWhiteSpace(FileSystem) ? null : FileSystem,
+                string.IsNullOrWhiteSpace(DriveTypeText) ? null : DriveTypeText,
+                CapacitySummary
+            };
+
+            return string.Join(" • ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
+        }
+    }
+
+    public static string ClassifyDeviceCategory(string detectedType, string interfaceType, DriveType driveType)
+    {
+        if (!string.IsNullOrWhiteSpace(detectedType) &&
+            detectedType.Contains("HDD", StringComparison.OrdinalIgnoreCase))
+        {
+            return "HDD Drives";
+        }
+
+        if ((!string.IsNullOrWhiteSpace(detectedType) &&
+             detectedType.Contains("USB", StringComparison.OrdinalIgnoreCase)) ||
+            (!string.IsNullOrWhiteSpace(interfaceType) &&
+             interfaceType.Contains("USB", StringComparison.OrdinalIgnoreCase)) ||
+            driveType == DriveType.Removable)
+        {
+            return "USB Devices";
+        }
+
+        return "Other External Drives";
+    }
 }

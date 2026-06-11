@@ -1,25 +1,22 @@
 # ExplorerBridge Future Roadmap
 
-## Standard Open/Save Dialog Support
+## Implemented In The Current Feature Pass
 
-Add safe support for common Windows Open and Save dialogs after the Explorer-only MVP is stable. Keep this separate from Explorer path sync so dialog automation can be tested and disabled independently.
-
-## Safe Eject Support
-
-Add explicit safe-eject actions only after strong device identity checks, clear confirmation UI, and robust failure handling. This is intentionally excluded from the MVP.
-
-## Favorite Drives
-
-Allow users to pin trusted external drives by stable metadata such as model, volume label, and drive letter, while handling letter changes gracefully.
-
-## Favorite Paths
-
-Add user-managed favorite folders separate from recent captured paths.
-
-## Project-Aware Shortcuts
-
-Support named project path groups for workflows where users jump between source, renders, assets, caches, and delivery folders.
+- Editable hotkeys in Settings.
+- Unified quick palette for drives, projects, favorites, recent paths, clipboard paths, and captured folders.
+- Named project workspaces.
+- Friendly drive aliases.
+- Network path favorites.
+- Individual recent/favorite path management and missing-path cleanup.
+- Folder actions for terminal and code editor launches.
+- Opt-in standard Open/Save dialog navigation.
+- Drive connect/remove and low-space notifications.
+- Diagnostics window.
 
 ## Blender, Resolve, And Adobe Workflow Support
 
 Explore application-specific workflow helpers after file dialog support exists. The safety model should remain read-only for folder discovery and navigation unless the user explicitly enables a future write-capable feature.
+
+## Workflow Profiles
+
+Add optional app-aware presets for creative tools once standard dialog navigation has been exercised in real use. Presets should stay navigation-only unless a future setting explicitly enables write-capable actions.

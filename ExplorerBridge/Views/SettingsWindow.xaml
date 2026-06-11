@@ -1,85 +1,502 @@
 <Window x:Class="ExplorerBridge.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
         Title="ExplorerBridge Settings"
-        Width="520"
-        Height="460"
-        ResizeMode="NoResize"
+        Icon="{StaticResource ExplorerBridge.AppIconImage}"
+        Width="780"
+        Height="900"
+        MinWidth="760"
+        MinHeight="720"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource ExplorerBridge.SurfaceBrush}">
-    <Border Padding="20">
+        Background="{StaticResource ExplorerBridge.AppBackgroundBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style x:Key="SettingsCardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ExplorerBridge.BorderSoftBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+
+        <Style x:Key="MetricLabelStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.MutedTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style x:Key="MetricValueStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="16"
+            Padding="22"
+            Background="{StaticResource ExplorerBridge.SurfaceBrush}"
+            BorderBrush="{StaticResource ExplorerBridge.BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="10">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0"
-                       Text="Settings"
-                       FontSize="22"
-                       FontWeight="SemiBold"
-                       Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal">
+                    <Border Style="{StaticResource ExplorerBridge.HeaderIconChromeStyle}">
+                        <Image Source="{StaticResource ExplorerBridge.AppIconImage}"
+                               Style="{StaticResource ExplorerBridge.HeaderImageStyle}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="Settings"
+                                   Style="{StaticResource ExplorerBridge.WindowTitleTextStyle}" />
+                        <TextBlock Margin="0,4,0,0"
+                                   Text="Shortcuts, behavior, projects, and local ExplorerBridge data."
+                                   Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Top">
+                    <Button MinWidth="92"
+                            Command="{Binding OpenProjectsCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconBlock Icon="FolderTree"
+                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                            <TextBlock Text="Projects" />
+                        </StackPanel>
+                    </Button>
+                    <Button MinWidth="104"
+                            Margin="8,0,0,0"
+                            Command="{Binding OpenDiagnosticsCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconBlock Icon="CircleInfo"
+                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                            <TextBlock Text="Diagnostics" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
 
-            <Border Grid.Row="1"
-                    Margin="0,18,0,0"
-                    Padding="14"
-                    Background="{StaticResource ExplorerBridge.PanelBrush}"
-                    BorderBrush="#343B44"
-                    BorderThickness="1"
-                    CornerRadius="6">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Keyboard shortcuts"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <TextBlock Margin="0,3,0,12"
+                                       Text="Edit shortcut modifiers and keys, then save to re-register them."
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Show external drives" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
-                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ShowDrivesHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
-                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,8,0,0" Text="Capture Explorer path" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Text="{Binding CapturePathHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
-                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,8,0,0" Text="Open captured path" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Text="{Binding OpenPathHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
-                    <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,8,0,0" Text="Quick jump" Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
-                    <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Text="{Binding QuickJumpHotkey}" Foreground="{StaticResource ExplorerBridge.TextBrush}" />
-                </Grid>
-            </Border>
+                            <ItemsControl ItemsSource="{Binding Hotkeys}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="168" />
+                                                <ColumnDefinition Width="76" />
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding Label}"
+                                                       Style="{StaticResource MetricLabelStyle}" />
+                                            <CheckBox Grid.Column="1"
+                                                      Width="66"
+                                                      Content="On"
+                                                      IsChecked="{Binding Enabled}" />
+                                            <CheckBox Grid.Column="2"
+                                                      Width="56"
+                                                      Content="Ctrl"
+                                                      IsChecked="{Binding Ctrl}" />
+                                            <CheckBox Grid.Column="3"
+                                                      Width="56"
+                                                      Content="Alt"
+                                                      IsChecked="{Binding Alt}" />
+                                            <CheckBox Grid.Column="4"
+                                                      Width="62"
+                                                      Content="Shift"
+                                                      IsChecked="{Binding Shift}" />
+                                            <CheckBox Grid.Column="5"
+                                                      Width="56"
+                                                      Content="Win"
+                                                      IsChecked="{Binding Win}" />
+                                            <TextBox Grid.Column="6"
+                                                     Height="32"
+                                                     Margin="8,0,0,0"
+                                                     Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBlock Grid.Column="7"
+                                                       Margin="10,0,0,0"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding DisplayText}"
+                                                       Style="{StaticResource MetricValueStyle}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
 
-            <StackPanel Grid.Row="2" Margin="0,18,0,0">
-                <CheckBox Content="Enable drive launcher"
-                          IsChecked="{Binding EnableDriveLauncher}" />
-                <CheckBox Content="Enable path sync"
-                          IsChecked="{Binding EnablePathSync}" />
-                <CheckBox Content="Show toast notifications"
-                          IsChecked="{Binding ShowToastNotifications}" />
-                <CheckBox Content="Open paths in a new Explorer window"
-                          IsChecked="{Binding OpenInNewWindowDefault}" />
-                <TextBlock Margin="0,18,0,0"
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Behavior"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <TextBlock Margin="0,3,0,12"
+                                       Text="Controls that change what ExplorerBridge does while running in the tray."
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+
+                            <UniformGrid Columns="2">
+                                <CheckBox Content="Enable drive launcher"
+                                          IsChecked="{Binding EnableDriveLauncher}" />
+                                <CheckBox Content="Enable path sync"
+                                          IsChecked="{Binding EnablePathSync}" />
+                                <CheckBox Margin="0,8,0,0"
+                                          Content="Show toast notifications"
+                                          IsChecked="{Binding ShowToastNotifications}" />
+                                <CheckBox Margin="0,8,0,0"
+                                          Content="Open paths in a new Explorer window"
+                                          IsChecked="{Binding OpenInNewWindowDefault}" />
+                                <CheckBox Margin="0,8,0,0"
+                                          Content="Show network paths"
+                                          IsChecked="{Binding ShowNetworkPaths}" />
+                                <CheckBox Margin="0,8,0,0"
+                                          Content="Navigate Open/Save dialogs"
+                                          IsChecked="{Binding EnableDialogPathSupport}" />
+                                <CheckBox Margin="0,8,0,0"
+                                          Content="Drive event notifications"
+                                          IsChecked="{Binding ShowDriveEventNotifications}" />
+                                <CheckBox Margin="0,8,0,0"
+                                          Content="Emergency force drive actions"
+                                          IsChecked="{Binding EnableForceDriveActions}" />
+                                <CheckBox Margin="0,8,0,0"
+                                          Content="Start with Windows"
+                                          IsChecked="{Binding StartWithWindows}" />
+                            </UniformGrid>
+
+                            <TextBlock Margin="0,10,0,0"
+                                       Text="{Binding ForceDriveActionsStatusText}"
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Text="Remember recent paths"
+                                           Style="{StaticResource MetricLabelStyle}" />
+                                <TextBox Grid.Column="1"
+                                         Text="{Binding RememberRecentPathsCount}" />
+                                <TextBlock Grid.Column="3"
+                                           VerticalAlignment="Center"
+                                           Text="Low-space warning %"
+                                           Style="{StaticResource MetricLabelStyle}" />
+                                <TextBox Grid.Column="4"
+                                         Text="{Binding LowSpaceWarningPercent}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Open actions"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <TextBlock Margin="0,3,0,12"
+                                       Text="Extra actions shown in launchers for folders and drives."
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                            <CheckBox Content="Enable terminal action"
+                                      IsChecked="{Binding EnableOpenTerminalAction}" />
+                            <CheckBox Margin="0,8,0,0"
+                                      Content="Enable code editor action"
+                                      IsChecked="{Binding EnableOpenCodeAction}" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="118" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Text="Code command"
+                                           Style="{StaticResource MetricLabelStyle}" />
+                                <TextBox Grid.Column="1"
+                                         Text="{Binding CodeCommand, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Network favorite"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <TextBlock Margin="0,3,0,12"
+                                       Text="Add a UNC folder to favorites. It is shown as offline when unavailable."
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding NetworkFavoritePath, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="1"
+                                        MinWidth="98"
+                                        Margin="8,0,0,0"
+                                        Content="Add"
+                                        Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                                        Command="{Binding AddNetworkFavoriteCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Included fixed drives"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <TextBlock Margin="0,3,0,12"
+                                       Text="Add drive letters for docked drives that Windows reports as fixed SATA disks."
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding FixedDriveLetter, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="1"
+                                        MinWidth="98"
+                                        Margin="8,0,0,0"
+                                        Content="Include"
+                                        Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                                        Command="{Binding AddIncludedFixedDriveCommand}" />
+                                <TextBlock Grid.Column="2"
+                                           Margin="12,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding IncludedFixedDriveCountDisplay, StringFormat={}{0} included}"
+                                           Style="{StaticResource MetricLabelStyle}" />
+                            </Grid>
+
+                            <ItemsControl Margin="0,12,0,0"
+                                          ItemsSource="{Binding IncludedFixedDriveLetters}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="90" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding}"
+                                                       Style="{StaticResource MetricValueStyle}" />
+                                            <Button Grid.Column="1"
+                                                    Height="30"
+                                                    Content="Remove"
+                                                    Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                                    Command="{Binding DataContext.RemoveIncludedFixedDriveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Recent paths"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <ItemsControl Margin="0,10,0,0"
+                                          ItemsSource="{Binding RecentPaths}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="78" />
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="70" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Style="{StaticResource MetricValueStyle}" />
+                                                <TextBlock Margin="0,2,0,0"
+                                                           Text="{Binding StatusText}"
+                                                           Style="{StaticResource MetricLabelStyle}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Height="30"
+                                                    Content="Pin"
+                                                    Command="{Binding DataContext.PinRecentPathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Grid.Column="2"
+                                                    Height="30"
+                                                    Margin="8,0,0,0"
+                                                    Content="Remove"
+                                                    Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                                    Command="{Binding DataContext.RemoveRecentPathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Favorite paths"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <ItemsControl Margin="0,10,0,0"
+                                          ItemsSource="{Binding FavoritePaths}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="90" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Style="{StaticResource MetricValueStyle}" />
+                                                <TextBlock Margin="0,2,0,0"
+                                                           Text="{Binding Path}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Style="{StaticResource MetricLabelStyle}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Height="30"
+                                                    Content="Remove"
+                                                    Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                                    Command="{Binding DataContext.RemoveFavoritePathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Local data"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <TextBlock Margin="0,3,0,12"
+                                       Text="Stored under AppData. These actions do not modify drive contents."
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Captured path" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding LastCapturedPathDisplay}" TextWrapping="Wrap" Style="{StaticResource MetricValueStyle}" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,9,0,0" Text="Recent paths" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,9,0,0" Text="{Binding RecentPathCountDisplay}" Style="{StaticResource MetricValueStyle}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Margin="0,9,0,0" Text="Favorite paths" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Row="1" Grid.Column="3" Margin="0,9,0,0" Text="{Binding FavoritePathCountDisplay}" Style="{StaticResource MetricValueStyle}" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,9,0,0" Text="Favorite drives" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,9,0,0" Text="{Binding FavoriteDriveCountDisplay}" Style="{StaticResource MetricValueStyle}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,9,0,0" Text="Projects" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Row="2" Grid.Column="3" Margin="0,9,0,0" Text="{Binding ProjectWorkspaceCountDisplay}" Style="{StaticResource MetricValueStyle}" />
+                            </Grid>
+
+                            <WrapPanel Margin="0,14,0,0">
+                                <Button Content="Open Data Folder"
+                                        Command="{Binding OpenDataFolderCommand}" />
+                                <Button Margin="8,0,0,0"
+                                        Content="Clean Missing Paths"
+                                        Command="{Binding CleanMissingPathsCommand}" />
+                                <Button Margin="8,0,0,0"
+                                        Content="Clear Recent Paths"
+                                        Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                        Command="{Binding ClearRecentPathsCommand}" />
+                                <Button Margin="8,0,0,0"
+                                        Content="Clear Favorite Paths"
+                                        Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                        Command="{Binding ClearFavoritePathsCommand}" />
+                                <Button Margin="8,8,0,0"
+                                        Content="Clear Favorite Drives"
+                                        Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                        Command="{Binding ClearFavoriteDrivesCommand}" />
+                                <Button Margin="8,8,0,0"
+                                        Content="Clear Unmounted Drives"
+                                        Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                        Command="{Binding ClearUnmountedDrivesCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           VerticalAlignment="Center"
                            Text="{Binding StatusMessage}"
-                           Foreground="{StaticResource ExplorerBridge.AccentBrush}" />
-            </StackPanel>
+                           Foreground="{StaticResource ExplorerBridge.AccentBrush}"
+                           TextWrapping="Wrap" />
 
-            <DockPanel Grid.Row="3" LastChildFill="False">
-                <Button DockPanel.Dock="Left"
-                        Content="Clear Recent Paths"
-                        Command="{Binding ClearRecentPathsCommand}" />
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal">
                     <Button MinWidth="82"
-                            Content="Save"
-                            Command="{Binding SaveCommand}" />
+                            Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                            Command="{Binding SaveCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconBlock Icon="FloppyDisk"
+                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                            <TextBlock Text="Save" />
+                        </StackPanel>
+                    </Button>
                     <Button MinWidth="82"
                             Margin="8,0,0,0"
-                            Content="Close"
-                            Click="Close_Click" />
+                            Click="Close_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconBlock Icon="Xmark"
+                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                            <TextBlock Text="Close" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-            </DockPanel>
+            </Grid>
         </Grid>
     </Border>
 </Window>

@@ -19,13 +19,13 @@ public sealed class ExplorerPathService
         var shellWindow = TryGetActiveShellWindow();
         if (shellWindow is null)
         {
-            return ExplorerPathResult.NotFound("This location cannot be captured.");
+            return ExplorerPathResult.NotFound("No active File Explorer folder found.");
         }
 
         var path = TryGetFolderPath(shellWindow);
         if (string.IsNullOrWhiteSpace(path))
         {
-            return ExplorerPathResult.NotFound("This location cannot be captured.");
+            return ExplorerPathResult.NotFound("Only real folder paths can be captured.");
         }
 
         if (Directory.Exists(path))
@@ -34,7 +34,7 @@ public sealed class ExplorerPathService
         }
 
         _logService.Info("Invalid path returned by Explorer path capture");
-        return ExplorerPathResult.NotFound("This location cannot be captured.");
+        return ExplorerPathResult.NotFound("Folder path no longer exists.");
     }
 
     public bool OpenOrNavigateToPath(string path, bool openInNewWindow, out string? message)
@@ -43,7 +43,7 @@ public sealed class ExplorerPathService
         if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
         {
             _logService.Info("Invalid path");
-            message = "Path not found";
+            message = "Folder path not found.";
             return false;
         }
 
@@ -72,7 +72,7 @@ public sealed class ExplorerPathService
         message = null;
         if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
         {
-            message = "Path not found";
+            message = "Folder path not found.";
             return false;
         }
 

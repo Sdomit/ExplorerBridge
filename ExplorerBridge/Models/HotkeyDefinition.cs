@@ -26,6 +26,9 @@ public sealed class HotkeyDefinition
     public bool Enabled { get; set; } = true;
 
     [JsonIgnore]
+    public bool HasModifier => Ctrl || Alt || Shift || Win;
+
+    [JsonIgnore]
     public string DisplayText
     {
         get

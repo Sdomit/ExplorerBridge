@@ -3,7 +3,9 @@ setlocal
 
 set "SCRIPT_DIR=%~dp0"
 set "PROJECT_FILE=%SCRIPT_DIR%ExplorerBridge\ExplorerBridge.csproj"
-set "APP_EXE=%SCRIPT_DIR%ExplorerBridge\bin\Debug\net8.0-windows\ExplorerBridge.exe"
+set "RUN_OUTPUT=%SCRIPT_DIR%artifacts\run"
+set "APP_EXE=%RUN_OUTPUT%\ExplorerBridge.exe"
+
 cd /d "%SCRIPT_DIR%"
 
 where dotnet >nul 2>nul
@@ -14,8 +16,11 @@ if errorlevel 1 (
     exit /b 1
 )
 
+echo Closing existing ExplorerBridge instances...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Process ExplorerBridge -ErrorAction SilentlyContinue | Stop-Process -Force"
+
 echo Building ExplorerBridge...
-dotnet build "%PROJECT_FILE%" --configuration Debug --nologo
+dotnet build "%PROJECT_FILE%" --configuration Release --nologo --output "%RUN_OUTPUT%"
 set "EXIT_CODE=%ERRORLEVEL%"
 
 if not "%EXIT_CODE%"=="0" (
@@ -33,6 +38,6 @@ if not exist "%APP_EXE%" (
 )
 
 echo Starting ExplorerBridge...
-start "" "%APP_EXE%"
+start "ExplorerBridge" "%APP_EXE%"
 
 exit /b 0

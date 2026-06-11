@@ -10,9 +10,12 @@ namespace ExplorerBridge.Views;
 
 public partial class DriveLauncherWindow : Window
 {
-    public DriveLauncherWindow(DriveLauncherViewModel viewModel)
+    private readonly Action? _showSettings;
+
+    public DriveLauncherWindow(DriveLauncherViewModel viewModel, Action? showSettings = null)
     {
         InitializeComponent();
+        _showSettings = showSettings;
         ViewModel = viewModel;
         DataContext = viewModel;
     }
@@ -65,6 +68,21 @@ public partial class DriveLauncherWindow : Window
             ViewModel.CopySelectedPath();
             e.Handled = true;
         }
+    }
+
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        _showSettings?.Invoke();
+    }
+
+    private void Minimize_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
     }
 
     private void PositionNearCursor()

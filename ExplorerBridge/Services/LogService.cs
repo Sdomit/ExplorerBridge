@@ -7,10 +7,12 @@ public sealed class LogService
 {
     private readonly object _syncRoot = new();
 
-    public LogService()
+    public LogService(string? logDirectory = null)
     {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        LogDirectory = Path.Combine(appData, "ExplorerBridge", "logs");
+        LogDirectory = logDirectory ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "ExplorerBridge",
+            "logs");
         Directory.CreateDirectory(LogDirectory);
     }
 

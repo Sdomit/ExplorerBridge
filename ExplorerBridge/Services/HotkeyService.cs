@@ -11,6 +11,7 @@ public sealed class HotkeyService : IDisposable
 {
     private readonly LogService _logService;
     private readonly Dictionary<int, RegisteredHotkey> _registeredHotkeys = [];
+    private readonly List<HotkeyRegistrationInfo> _lastRegistrationResults = [];
     private HwndSource? _source;
     private int _nextId = 100;
 
@@ -19,23 +20,57 @@ public sealed class HotkeyService : IDisposable
         _logService = logService;
     }
 
+    public IReadOnlyList<HotkeyRegistrationInfo> LastRegistrationResults => _lastRegistrationResults.ToList();
+
     public IReadOnlyList<string> RegisterConfiguredHotkeys(AppSettings settings, IReadOnlyDictionary<string, Action> actions)
     {
         EnsureMessageSource();
         UnregisterAll();
+        _lastRegistrationResults.Clear();
 
         var failures = new List<string>();
         foreach (var hotkey in settings.GetHotkeys())
         {
-            if (!ShouldRegister(hotkey, settings) || !actions.TryGetValue(hotkey.Action, out var action))
+            if (!ShouldRegister(hotkey, settings))
             {
+                _lastRegistrationResults.Add(new HotkeyRegistrationInfo(
+                    hotkey.Action,
+                    hotkey.DisplayText,
+                    hotkey.Enabled,
+                    Registered: false,
+                    Message: hotkey.Enabled ? "Disabled by feature setting" : "Disabled"));
+                continue;
+            }
+
+            if (!actions.TryGetValue(hotkey.Action, out var action))
+            {
+                _lastRegistrationResults.Add(new HotkeyRegistrationInfo(
+                    hotkey.Action,
+                    hotkey.DisplayText,
+                    hotkey.Enabled,
+                    Registered: false,
+                    Message: "No action registered"));
                 continue;
             }
 
             if (!TryRegister(hotkey, action))
             {
                 failures.Add(hotkey.DisplayText);
+                _lastRegistrationResults.Add(new HotkeyRegistrationInfo(
+                    hotkey.Action,
+                    hotkey.DisplayText,
+                    hotkey.Enabled,
+                    Registered: false,
+                    Message: "Registration failed"));
+                continue;
             }
+
+            _lastRegistrationResults.Add(new HotkeyRegistrationInfo(
+                hotkey.Action,
+                hotkey.DisplayText,
+                hotkey.Enabled,
+                Registered: true,
+                Message: "Registered"));
         }
 
         return failures;
@@ -78,6 +113,12 @@ public sealed class HotkeyService : IDisposable
         if (_source is null || !TryGetVirtualKey(hotkey.Key, out var virtualKey))
         {
             _logService.Error($"Hotkey registration failed: invalid key {hotkey.Key}");
+            return false;
+        }
+
+        if (!hotkey.HasModifier)
+        {
+            _logService.Error($"Hotkey registration failed: missing modifier for {hotkey.DisplayText}");
             return false;
         }
 
@@ -141,6 +182,7 @@ public sealed class HotkeyService : IDisposable
         return hotkey.Action switch
         {
             HotkeyActions.ShowDrives => settings.EnableDriveLauncher,
+            HotkeyActions.QuickPalette => settings.EnableDriveLauncher || settings.EnablePathSync,
             HotkeyActions.CapturePath or HotkeyActions.OpenPath or HotkeyActions.QuickJump => settings.EnablePathSync,
             _ => false
         };

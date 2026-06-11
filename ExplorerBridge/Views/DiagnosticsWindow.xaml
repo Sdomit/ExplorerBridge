@@ -1,0 +1,119 @@
+<Window x:Class="ExplorerBridge.Views.DiagnosticsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+        Title="ExplorerBridge Diagnostics"
+        Icon="{StaticResource ExplorerBridge.AppIconImage}"
+        Width="820"
+        Height="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ExplorerBridge.AppBackgroundBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        Loaded="Window_Loaded">
+    <Border Margin="16"
+            Padding="22"
+            Background="{StaticResource ExplorerBridge.SurfaceBrush}"
+            BorderBrush="{StaticResource ExplorerBridge.BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal">
+                    <Border Style="{StaticResource ExplorerBridge.HeaderIconChromeStyle}">
+                        <Image Source="{StaticResource ExplorerBridge.AppIconImage}"
+                               Style="{StaticResource ExplorerBridge.HeaderImageStyle}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="Diagnostics"
+                                   Style="{StaticResource ExplorerBridge.WindowTitleTextStyle}" />
+                        <TextBlock Margin="0,4,0,0"
+                                   Text="Hotkey registration, settings locations, and live drive detection."
+                                   Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal">
+                    <Button MinWidth="82"
+                            Command="{Binding RefreshCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconBlock Icon="ArrowsRotate"
+                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                            <TextBlock Text="Refresh" />
+                        </StackPanel>
+                    </Button>
+                    <Button MinWidth="92"
+                            Margin="8,0,0,0"
+                            Command="{Binding OpenLogsCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconBlock Icon="FolderOpen"
+                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                            <TextBlock Text="Open Logs" />
+                        </StackPanel>
+                    </Button>
+                    <Button MinWidth="108"
+                            Margin="8,0,0,0"
+                            Command="{Binding CopySummaryCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconBlock Icon="Copy"
+                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                            <TextBlock Text="Copy Summary" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <ListView Grid.Row="1"
+                      ItemsSource="{Binding Lines}"
+                      Background="{StaticResource ExplorerBridge.ControlBrush}"
+                      Foreground="{StaticResource ExplorerBridge.TextBrush}"
+                      BorderBrush="{StaticResource ExplorerBridge.BorderSoftBrush}">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Category"
+                                        Width="120"
+                                        DisplayMemberBinding="{Binding Category}" />
+                        <GridViewColumn Header="Name"
+                                        Width="210"
+                                        DisplayMemberBinding="{Binding Name}" />
+                        <GridViewColumn Header="Value"
+                                        Width="440"
+                                        DisplayMemberBinding="{Binding Value}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+
+            <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{Binding StatusText}"
+                           Foreground="{StaticResource ExplorerBridge.AccentBrush}" />
+                <Button Grid.Column="1"
+                        MinWidth="82"
+                        Click="Close_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:IconBlock Icon="Xmark"
+                                      Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                        <TextBlock Text="Close" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

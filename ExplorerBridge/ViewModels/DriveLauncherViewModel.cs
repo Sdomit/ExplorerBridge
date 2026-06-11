@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Data;
 using ExplorerBridge.Models;
 using ExplorerBridge.Services;
 using ExplorerBridge.Utilities;
@@ -12,6 +14,10 @@ namespace ExplorerBridge.ViewModels;
 public sealed class DriveLauncherViewModel : ObservableObject
 {
     private readonly ExternalDriveService _externalDriveService;
+    private readonly SettingsService _settingsService;
+    private readonly FavoriteService _favoriteService;
+    private readonly DriveActionService _driveActionService;
+    private readonly PathActionService _pathActionService;
     private readonly NotificationService _notificationService;
     private readonly LogService _logService;
     private readonly List<ExternalDriveInfo> _allDrives = [];
@@ -23,10 +29,18 @@ public sealed class DriveLauncherViewModel : ObservableObject
 
     public DriveLauncherViewModel(
         ExternalDriveService externalDriveService,
+        SettingsService settingsService,
+        FavoriteService favoriteService,
+        DriveActionService driveActionService,
+        PathActionService pathActionService,
         NotificationService notificationService,
         LogService logService)
     {
         _externalDriveService = externalDriveService;
+        _settingsService = settingsService;
+        _favoriteService = favoriteService;
+        _driveActionService = driveActionService;
+        _pathActionService = pathActionService;
         _notificationService = notificationService;
         _logService = logService;
 
@@ -34,11 +48,25 @@ public sealed class DriveLauncherViewModel : ObservableObject
         OpenCommand = new RelayCommand(parameter => OpenDrive(GetDrive(parameter), openInNewWindow: false));
         OpenNewCommand = new RelayCommand(parameter => OpenDrive(GetDrive(parameter), openInNewWindow: true));
         CopyPathCommand = new RelayCommand(parameter => CopyDrivePath(GetDrive(parameter)));
+        ToggleFavoriteCommand = new RelayCommand(parameter => ToggleFavorite(GetDrive(parameter)));
+        RenameDriveCommand = new RelayCommand(parameter => RenameDrive(GetDrive(parameter)));
+        OpenTerminalCommand = new RelayCommand(parameter => OpenTerminal(GetDrive(parameter)));
+        OpenCodeCommand = new RelayCommand(parameter => OpenCode(GetDrive(parameter)));
+        UnmountCommand = new RelayCommand(parameter => _ = UnmountDriveAsync(GetDrive(parameter)));
+        EjectCommand = new RelayCommand(parameter => _ = EjectDriveAsync(GetDrive(parameter)));
+        MountCommand = new RelayCommand(parameter => _ = MountDriveAsync(GetUnmountedDrive(parameter)));
+
+        DrivesView = CollectionViewSource.GetDefaultView(Drives);
+        DrivesView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ExternalDriveInfo.DeviceCategory)));
     }
 
     public event EventHandler? CloseRequested;
 
     public ObservableCollection<ExternalDriveInfo> Drives { get; } = [];
+
+    public ObservableCollection<UnmountedDriveInfo> UnmountedDrives { get; } = [];
+
+    public ICollectionView DrivesView { get; }
 
     public ICommand RefreshCommand { get; }
 
@@ -47,6 +75,20 @@ public sealed class DriveLauncherViewModel : ObservableObject
     public ICommand OpenNewCommand { get; }
 
     public ICommand CopyPathCommand { get; }
+
+    public ICommand ToggleFavoriteCommand { get; }
+
+    public ICommand RenameDriveCommand { get; }
+
+    public ICommand OpenTerminalCommand { get; }
+
+    public ICommand OpenCodeCommand { get; }
+
+    public ICommand UnmountCommand { get; }
+
+    public ICommand EjectCommand { get; }
+
+    public ICommand MountCommand { get; }
 
     public string SearchText
     {
@@ -80,6 +122,36 @@ public sealed class DriveLauncherViewModel : ObservableObject
 
     public bool HasDrives => Drives.Count > 0;
 
+    public bool HasUnmountedDrives => UnmountedDrives.Count > 0;
+
+    public bool ForceDriveActions
+    {
+        get => _settingsService.Current.EnableForceDriveActions;
+        set
+        {
+            if (_settingsService.Current.EnableForceDriveActions != value)
+            {
+                _settingsService.Current.EnableForceDriveActions = value;
+                _settingsService.Save();
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ForceModeStatusText));
+                OnPropertyChanged(nameof(UnmountButtonText));
+                OnPropertyChanged(nameof(EjectButtonText));
+            }
+        }
+    }
+
+    public string ForceModeStatusText =>
+        !ForceDriveActions
+            ? "Safe mode: Windows decides when a drive can be removed"
+            : _driveActionService.IsRunningAsAdministrator
+                ? "Force mode on: Windows will be asked to force dismount before eject/unmount"
+                : "Force mode on: ExplorerBridge will ask for administrator approval before forcing eject/unmount";
+
+    public string UnmountButtonText => ForceDriveActions ? "Force Unmount" : "Unmount";
+
+    public string EjectButtonText => ForceDriveActions ? "Force Eject" : "Eject";
+
     public async Task RefreshAsync()
     {
         IsRefreshing = true;
@@ -88,18 +160,24 @@ public sealed class DriveLauncherViewModel : ObservableObject
         try
         {
             var drives = await Task.Run(_externalDriveService.GetExternalDrives);
+            _driveActionService.PruneMountedRecords(drives);
+            _favoriteService.ApplyFavoriteFlags(drives);
             _allDrives.Clear();
             _allDrives.AddRange(drives);
             ApplyFilter();
+            RefreshUnmountedDrives();
 
             if (_allDrives.Count == 0)
             {
-                StatusText = "No external drives found";
-                _notificationService.Show("No external drives found");
+                StatusText = HasUnmountedDrives ? "No mounted external drives found" : "No external drives found";
+                _notificationService.Show(StatusText);
             }
             else
             {
-                StatusText = $"{_allDrives.Count} external drive{(_allDrives.Count == 1 ? string.Empty : "s")}";
+                var unmountedText = HasUnmountedDrives
+                    ? $", {UnmountedDrives.Count} unmounted"
+                    : string.Empty;
+                StatusText = $"{_allDrives.Count} mounted external drive{(_allDrives.Count == 1 ? string.Empty : "s")}{unmountedText}";
             }
         }
         catch (Exception ex)
@@ -136,7 +214,9 @@ public sealed class DriveLauncherViewModel : ObservableObject
 
         var filtered = _allDrives
             .Where(MatchesSearch)
-            .OrderBy(drive => drive.DriveLetter, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(drive => drive.DeviceCategorySortOrder)
+            .ThenByDescending(drive => drive.IsFavorite)
+            .ThenBy(drive => drive.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         foreach (var drive in filtered)
@@ -148,6 +228,17 @@ public sealed class DriveLauncherViewModel : ObservableObject
         OnPropertyChanged(nameof(HasDrives));
     }
 
+    private void RefreshUnmountedDrives()
+    {
+        UnmountedDrives.Clear();
+        foreach (var drive in _driveActionService.GetUnmountedDrives())
+        {
+            UnmountedDrives.Add(drive);
+        }
+
+        OnPropertyChanged(nameof(HasUnmountedDrives));
+    }
+
     private bool MatchesSearch(ExternalDriveInfo drive)
     {
         if (string.IsNullOrWhiteSpace(SearchText))
@@ -155,7 +246,8 @@ public sealed class DriveLauncherViewModel : ObservableObject
             return true;
         }
 
-        var text = $"{drive.DriveLetter} {drive.VolumeLabel} {drive.DetectedType} {drive.FileSystem} {drive.Model}";
+        var favoriteText = drive.IsFavorite ? "favorite pinned" : string.Empty;
+        var text = $"{drive.DriveLetter} {drive.VolumeLabel} {drive.Alias} {drive.DetectedType} {drive.FileSystem} {drive.Model} {favoriteText}";
         return text.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
@@ -163,12 +255,13 @@ public sealed class DriveLauncherViewModel : ObservableObject
     {
         if (drive is null)
         {
+            _notificationService.Show("Select a drive first.");
             return;
         }
 
         if (!Directory.Exists(drive.RootPath))
         {
-            _notificationService.Show("Path not found");
+            _notificationService.Show($"Drive is no longer available: {drive.RootPath}");
             return;
         }
 
@@ -206,6 +299,7 @@ public sealed class DriveLauncherViewModel : ObservableObject
     {
         if (drive is null)
         {
+            _notificationService.Show("Select a drive first.");
             return;
         }
 
@@ -221,5 +315,145 @@ public sealed class DriveLauncherViewModel : ObservableObject
         }
     }
 
+    private void ToggleFavorite(ExternalDriveInfo? drive)
+    {
+        if (drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        var isFavorite = _favoriteService.ToggleDrive(drive);
+        _notificationService.Show(isFavorite
+            ? $"Pinned drive: {drive.DisplayName}"
+            : $"Unpinned drive: {drive.DisplayName}");
+        ApplyFilter();
+    }
+
+    private void RenameDrive(ExternalDriveInfo? drive)
+    {
+        if (drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        var owner = System.Windows.Application.Current.Windows
+            .OfType<System.Windows.Window>()
+            .FirstOrDefault(window => window.IsActive);
+        if (owner is null)
+        {
+            _notificationService.Show("Could not show alias dialog.");
+            return;
+        }
+
+        var alias = ExplorerBridge.Views.TextInputWindow.Prompt(
+            owner,
+            "Drive alias",
+            $"Alias for {drive.SecondaryDisplayName}",
+            drive.Alias);
+        if (alias is null)
+        {
+            return;
+        }
+
+        _favoriteService.RenameDrive(drive, alias);
+        _notificationService.Show(string.IsNullOrWhiteSpace(alias)
+            ? $"Cleared alias: {drive.SecondaryDisplayName}"
+            : $"Renamed drive: {alias.Trim()}");
+        ApplyFilter();
+    }
+
+    private void OpenTerminal(ExternalDriveInfo? drive)
+    {
+        if (drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        _pathActionService.OpenTerminal(drive.RootPath, out var message);
+        _notificationService.Show(message);
+    }
+
+    private void OpenCode(ExternalDriveInfo? drive)
+    {
+        if (drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        _pathActionService.OpenCode(drive.RootPath, out var message);
+        _notificationService.Show(message);
+    }
+
+    private async Task UnmountDriveAsync(ExternalDriveInfo? drive)
+    {
+        if (drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        var force = ForceDriveActions;
+        var confirmation = System.Windows.MessageBox.Show(
+            force
+                ? $"FORCE unmount {drive.DisplayName}?\n\nThis can corrupt files if anything is still writing to {drive.DriveLetter}. ExplorerBridge will ask Windows to force dismount the volume, then remove the drive letter until you mount it again.\n\nForce actions may require administrator rights."
+                : $"Unmount {drive.DisplayName}?\n\nThis removes the {drive.DriveLetter} drive letter until you mount it again.",
+            "ExplorerBridge",
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning);
+        if (confirmation != System.Windows.MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        var result = await Task.Run(() => _driveActionService.Unmount(drive, force));
+        _notificationService.Show(result.Message);
+        await RefreshAsync();
+    }
+
+    private async Task MountDriveAsync(UnmountedDriveInfo? drive)
+    {
+        if (drive is null)
+        {
+            _notificationService.Show("Select an unmounted drive first.");
+            return;
+        }
+
+        var result = await Task.Run(() => _driveActionService.Mount(drive));
+        _notificationService.Show(result.Message);
+        await RefreshAsync();
+    }
+
+    private async Task EjectDriveAsync(ExternalDriveInfo? drive)
+    {
+        if (drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        var force = ForceDriveActions;
+        var confirmation = System.Windows.MessageBox.Show(
+            force
+                ? $"FORCE eject {drive.DisplayName}?\n\nThis can corrupt files if anything is still writing to {drive.DriveLetter}. ExplorerBridge will ask Windows to force dismount the volume, then request eject.\n\nForce actions may require administrator rights."
+                : $"Eject {drive.DisplayName}?\n\nMake sure file copies are finished before continuing.",
+            "ExplorerBridge",
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning);
+        if (confirmation != System.Windows.MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        var result = await Task.Run(() => _driveActionService.Eject(drive, force));
+        _notificationService.Show(result.Message);
+        await RefreshAsync();
+    }
+
     private ExternalDriveInfo? GetDrive(object? parameter) => parameter as ExternalDriveInfo ?? SelectedDrive;
+
+    private static UnmountedDriveInfo? GetUnmountedDrive(object? parameter) => parameter as UnmountedDriveInfo;
 }

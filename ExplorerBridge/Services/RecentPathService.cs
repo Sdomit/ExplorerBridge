@@ -1,4 +1,6 @@
+using System.IO;
 using ExplorerBridge.Models;
+using ExplorerBridge.Utilities;
 
 namespace ExplorerBridge.Services;
 
@@ -16,6 +18,7 @@ public sealed class RecentPathService
     public IReadOnlyList<RecentPathInfo> GetRecentPaths()
     {
         return _settingsService.Current.RecentPaths
+            .Where(path => _settingsService.Current.ShowNetworkPaths || !PathUtility.IsNetworkPath(path.Path))
             .OrderByDescending(path => path.LastUsedDateTime)
             .Select(path => new RecentPathInfo
             {
@@ -33,7 +36,7 @@ public sealed class RecentPathService
             return;
         }
 
-        var normalizedPath = path.Trim().Trim('"');
+        var normalizedPath = PathUtility.Normalize(path);
         var settings = _settingsService.Current;
 
         settings.RecentPaths.RemoveAll(existing =>
@@ -55,6 +58,18 @@ public sealed class RecentPathService
         }
 
         _settingsService.Save();
+    }
+
+    public int RemoveMissing()
+    {
+        var removed = _settingsService.Current.RecentPaths.RemoveAll(existing => !Directory.Exists(existing.Path));
+        if (removed > 0)
+        {
+            _settingsService.Save();
+            _logService.Info($"Missing recent paths removed: {removed}");
+        }
+
+        return removed;
     }
 
     public void Remove(string path)

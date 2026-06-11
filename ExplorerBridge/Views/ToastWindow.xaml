@@ -1,7 +1,9 @@
 <Window x:Class="ExplorerBridge.Views.ToastWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="360"
+        xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+        Icon="{StaticResource ExplorerBridge.AppIconImage}"
+        Width="380"
         SizeToContent="Height"
         WindowStyle="None"
         ResizeMode="NoResize"
@@ -10,15 +12,43 @@
         Topmost="True"
         Background="Transparent"
         AllowsTransparency="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
         Loaded="Window_Loaded">
-    <Border Background="#24282E"
+    <Border Background="{StaticResource ExplorerBridge.PanelBrush}"
             BorderBrush="#4A5563"
             BorderThickness="1"
-            CornerRadius="8"
-            Padding="14">
-        <TextBlock x:Name="MessageText"
-                   TextWrapping="Wrap"
-                   FontSize="13"
-                   Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+            CornerRadius="9"
+            Padding="14"
+            Effect="{StaticResource ExplorerBridge.WindowShadowEffect}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Width="4"
+                    Margin="0,0,12,0"
+                    Background="{StaticResource ExplorerBridge.AccentBrush}"
+                    CornerRadius="2" />
+
+            <Border Grid.Column="1"
+                    Style="{StaticResource ExplorerBridge.SmallHeaderIconStyle}"
+                    Margin="0,0,12,0"
+                    VerticalAlignment="Top">
+                <Image Source="{StaticResource ExplorerBridge.AppIconImage}"
+                       Style="{StaticResource ExplorerBridge.SmallHeaderImageStyle}" />
+            </Border>
+
+            <TextBlock x:Name="MessageText"
+                       Grid.Column="2"
+                       TextWrapping="Wrap"
+                       FontSize="13"
+                       LineHeight="18"
+                       Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+        </Grid>
     </Border>
 </Window>
