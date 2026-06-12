@@ -76,10 +76,10 @@ The published app is written to `artifacts\ExplorerBridge-Release-win-x64`. Pass
 
 ## Known Limitations
 
-- Open/Save dialog support is opt-in and conservative. It targets standard Windows dialogs with writable path fields and reports unsupported dialogs instead of forcing automation.
+- Open/Save dialog support is opt-in and conservative. It targets standard Windows dialogs with writable path fields and reports unsupported dialogs instead of forcing automation. Generic Windows dialogs plus Chrome, Edge, and Photoshop have been exercised successfully; apps with heavily customized pickers such as DaVinci Resolve may still require future app-aware profiles.
 - Emergency force mode can corrupt files if writes are still in progress, and Windows may still refuse force dismount/eject without administrator rights.
 - Eject relies on the Windows shell. If Windows reports that the drive is busy, close open files and try again.
-- Unmount removes the drive-letter mount point and keeps a local record so ExplorerBridge can offer a Mount action later. It does not force a volume offline.
+- Normal Unmount removes the drive-letter mount point and keeps a local record so ExplorerBridge can offer a Mount action later. Emergency force mode can ask Windows to force-dismount before unmount/eject, but that path is riskier and may require elevation.
 - Drive type labels are best-effort based on WMI metadata and Windows drive information.
 - Favorite external drives are matched by best-effort metadata such as model, volume label, drive letter, and root path.
 - Some HDD docks expose inserted disks as SATA/internal instead of USB/external. Add those drive letters under Settings > Included fixed drives.

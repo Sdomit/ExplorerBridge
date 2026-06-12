@@ -96,6 +96,8 @@ Palette actions route through the existing Explorer path service for opening/nav
 
 `DialogPathService` is opt-in and separate from Explorer path sync. It validates that the foreground window looks like a standard Windows Open/Save/select dialog, finds a writable UI Automation edit field, sets the target folder path, and presses Enter. Unsupported dialogs return a recoverable message instead of falling back to broad keystroke automation.
 
+Real-world smoke coverage has been strongest with generic Windows dialogs plus Chrome, Edge, and Photoshop. Blender accepted navigation in testing but exposed weaker post-navigation evidence, while DaVinci Resolve still appears to use an unsupported dialog surface that will likely need app-aware workflow profiles instead of broader generic automation.
+
 ## Diagnostics
 
 `DiagnosticsViewModel` gathers settings/log locations, feature toggles, hotkey registration results, and a live external-drive scan. It can open the log folder or copy a plain-text summary.
