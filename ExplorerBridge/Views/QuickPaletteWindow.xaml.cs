@@ -15,6 +15,7 @@ public partial class QuickPaletteWindow : Window
         InitializeComponent();
         ViewModel = viewModel;
         DataContext = viewModel;
+        Deactivated += Window_Deactivated;
     }
 
     public QuickPaletteViewModel ViewModel { get; }
@@ -73,6 +74,11 @@ public partial class QuickPaletteWindow : Window
             _ = ViewModel.EjectSelectedAsync(force);
             e.Handled = true;
         }
+    }
+
+    private void Window_Deactivated(object? sender, EventArgs e)
+    {
+        Close();
     }
 
     private void PositionNearCursor()
