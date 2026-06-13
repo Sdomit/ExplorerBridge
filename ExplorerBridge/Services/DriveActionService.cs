@@ -398,7 +398,10 @@ public sealed class DriveActionService
         }
 
         var letter = driveLetter.TrimEnd(':');
-        const string command = "Dismount-Volume -DriveLetter $args[0] -Force -Confirm:$false -ErrorAction Stop";
+        var command = string.Join('\n',
+            "$ErrorActionPreference = 'Stop'",
+            "$driveLetter = $args[0]",
+            BuildForceDismountScript());
         var result = _powerShellRunner([
             "-NoProfile",
             "-ExecutionPolicy",
@@ -465,22 +468,20 @@ public sealed class DriveActionService
         return string.Join('\n',
             $"$driveLetter = '{letter}'",
             $"$rootPath = '{escapedRootPath}'",
-            "Dismount-Volume -DriveLetter $driveLetter -Force -Confirm:$false -ErrorAction Stop | Out-Null",
+            BuildForceDismountScript(),
             "& mountvol.exe $rootPath /d | Out-Null");
     }
 
     private static string BuildElevatedForceEjectScript(string driveLetter, string rootPath, string displayName)
     {
         var letter = EscapePowerShellSingleQuotedString(driveLetter.TrimEnd(':'));
-        var escapedDriveLetter = EscapePowerShellSingleQuotedString(driveLetter);
         var escapedRootPath = EscapePowerShellSingleQuotedString(rootPath);
         var escapedDisplayName = EscapePowerShellSingleQuotedString(displayName);
         return string.Join('\n',
             $"$driveLetter = '{letter}'",
-            $"$driveName = '{escapedDriveLetter}'",
             $"$rootPath = '{escapedRootPath}'",
             $"$displayName = '{escapedDisplayName}'",
-            "Dismount-Volume -DriveLetter $driveLetter -Force -Confirm:$false -ErrorAction Stop | Out-Null",
+            BuildForceDismountScript(),
             "$shell = New-Object -ComObject Shell.Application",
             "$computer = $shell.Namespace(17)",
             "if ($null -eq $computer) { throw 'Windows shell eject support is not available.' }",
@@ -501,6 +502,25 @@ public sealed class DriveActionService
             "}",
             "if (-not $handled) { $item.InvokeVerb('Eject') }",
             "Write-Output \"Eject requested for $displayName.\"");
+    }
+
+    private static string BuildForceDismountScript()
+    {
+        return string.Join('\n',
+            "$driveName = ('{0}:' -f $driveLetter)",
+            "Import-Module Storage -ErrorAction SilentlyContinue",
+            "$dismountVolume = Get-Command -Name Dismount-Volume -ErrorAction SilentlyContinue",
+            "if ($null -ne $dismountVolume)",
+            "{",
+            "    Dismount-Volume -DriveLetter $driveLetter -Force -Confirm:$false -ErrorAction Stop | Out-Null",
+            "    Write-Output 'Force dismount used Dismount-Volume.'",
+            "}",
+            "else",
+            "{",
+            "    & fsutil.exe volume dismount $driveName | Out-Null",
+            "    if ($LASTEXITCODE -ne 0) { throw \"fsutil volume dismount failed with exit code $LASTEXITCODE.\" }",
+            "    Write-Output 'Force dismount used fsutil volume dismount.'",
+            "}");
     }
 
     private static string BuildElevatedPowerShellWrapper(string script, string resultPath)

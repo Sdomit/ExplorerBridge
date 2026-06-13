@@ -47,7 +47,9 @@ public sealed class DriveActionServiceTests
         Assert.True(result.Success);
         Assert.Equal([@"E:\", "/d"], commands.Single());
         var powerShellCommand = Assert.Single(powerShellCommands);
+        Assert.Contains(powerShellCommand, argument => argument.Contains("Get-Command -Name Dismount-Volume", StringComparison.Ordinal));
         Assert.Contains(powerShellCommand, argument => argument.Contains("Dismount-Volume", StringComparison.Ordinal));
+        Assert.Contains(powerShellCommand, argument => argument.Contains("fsutil.exe volume dismount", StringComparison.Ordinal));
         Assert.Contains(powerShellCommand, argument => argument.Contains("-Force", StringComparison.Ordinal));
     }
 
@@ -74,7 +76,9 @@ public sealed class DriveActionServiceTests
         Assert.Empty(commands);
         Assert.Empty(powerShellCommands);
         var script = Assert.Single(elevatedScripts);
+        Assert.Contains("Get-Command -Name Dismount-Volume", script);
         Assert.Contains("Dismount-Volume", script);
+        Assert.Contains("fsutil.exe volume dismount", script);
         Assert.Contains("mountvol.exe", script);
         Assert.Single(settingsService.Current.UnmountedDrives);
     }
@@ -163,7 +167,9 @@ public sealed class DriveActionServiceTests
         Assert.True(result.Success);
         Assert.True(ejectRequested);
         var powerShellCommand = Assert.Single(powerShellCommands);
+        Assert.Contains(powerShellCommand, argument => argument.Contains("Get-Command -Name Dismount-Volume", StringComparison.Ordinal));
         Assert.Contains(powerShellCommand, argument => argument.Contains("Dismount-Volume", StringComparison.Ordinal));
+        Assert.Contains(powerShellCommand, argument => argument.Contains("fsutil.exe volume dismount", StringComparison.Ordinal));
         Assert.Contains(powerShellCommand, argument => argument.Contains("-Force", StringComparison.Ordinal));
     }
 
@@ -195,7 +201,9 @@ public sealed class DriveActionServiceTests
         Assert.True(result.Success);
         Assert.False(ejectRequested);
         var script = Assert.Single(elevatedScripts);
+        Assert.Contains("Get-Command -Name Dismount-Volume", script);
         Assert.Contains("Dismount-Volume", script);
+        Assert.Contains("fsutil.exe volume dismount", script);
         Assert.Contains("InvokeVerb('Eject')", script);
     }
 
