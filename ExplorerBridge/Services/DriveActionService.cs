@@ -15,6 +15,8 @@ public sealed class DriveActionService
     private const int VolumeNameBufferLength = 1024;
     private const int MountVolTimeoutMilliseconds = 15000;
     private const int PowerShellTimeoutMilliseconds = 20000;
+    private const int EjectVerificationTimeoutMilliseconds = 8000;
+    private const int EjectVerificationPollMilliseconds = 500;
 
     private readonly SettingsService _settingsService;
     private readonly LogService _logService;
@@ -23,6 +25,7 @@ public sealed class DriveActionService
     private readonly Func<IReadOnlyList<string>, DriveActionCommandResult> _powerShellRunner;
     private readonly Func<string, DriveActionCommandResult> _elevatedPowerShellRunner;
     private readonly Func<string, bool> _driveLetterAvailable;
+    private readonly Func<string, TimeSpan, bool> _driveLetterReleasedWaiter;
     private readonly Func<ExternalDriveInfo, DriveActionResult> _ejectRunner;
     private readonly Func<bool> _isAdministrator;
 
@@ -35,7 +38,8 @@ public sealed class DriveActionService
         Func<string, bool>? driveLetterAvailable = null,
         Func<ExternalDriveInfo, DriveActionResult>? ejectRunner = null,
         Func<string, DriveActionCommandResult>? elevatedPowerShellRunner = null,
-        Func<bool>? isAdministrator = null)
+        Func<bool>? isAdministrator = null,
+        Func<string, TimeSpan, bool>? driveLetterReleasedWaiter = null)
     {
         _settingsService = settingsService;
         _logService = logService;
@@ -44,6 +48,8 @@ public sealed class DriveActionService
         _powerShellRunner = powerShellRunner ?? RunPowerShell;
         _elevatedPowerShellRunner = elevatedPowerShellRunner ?? RunElevatedPowerShell;
         _driveLetterAvailable = driveLetterAvailable ?? IsDriveLetterAvailable;
+        _driveLetterReleasedWaiter = driveLetterReleasedWaiter ??
+            ((driveLetter, timeout) => WaitForDriveLetterRelease(driveLetter, timeout, _driveLetterAvailable));
         _ejectRunner = ejectRunner ?? TryEjectWithShell;
         _isAdministrator = isAdministrator ?? IsCurrentProcessAdministrator;
     }
@@ -179,7 +185,13 @@ public sealed class DriveActionService
     {
         if (!force)
         {
-            return _ejectRunner(drive);
+            var safeEjectResult = _ejectRunner(drive);
+            if (!safeEjectResult.Success)
+            {
+                return safeEjectResult;
+            }
+
+            return VerifyEjectCompleted(drive, "eject", $"Eject completed for {drive.DisplayName}.");
         }
 
         if (!IsRunningAsAdministrator)
@@ -192,7 +204,7 @@ public sealed class DriveActionService
             }
 
             _logService.Info($"Drive force eject requested with elevation: {drive.DisplayName}");
-            return DriveActionResult.Ok($"Force eject requested for {drive.DisplayName}.");
+            return VerifyEjectCompleted(drive, "force eject", $"Force eject completed for {drive.DisplayName}.");
         }
 
         var forceResult = TryForceDismount(drive);
@@ -200,9 +212,10 @@ public sealed class DriveActionService
         if (ejectResult.Success)
         {
             _logService.Info($"Drive force eject requested: {drive.DisplayName}");
-            return DriveActionResult.Ok(CreateForceAwareSuccessMessage(
-                $"Force dismount attempted; eject requested for {drive.DisplayName}.",
-                forceResult));
+            return VerifyEjectCompleted(
+                drive,
+                "force eject",
+                CreateForceAwareSuccessMessage($"Force eject completed for {drive.DisplayName}.", forceResult));
         }
 
         _logService.Error($"Force eject failed for {drive.DisplayName}: {ejectResult.Message}");
@@ -419,6 +432,23 @@ public sealed class DriveActionService
         return result;
     }
 
+    private DriveActionResult VerifyEjectCompleted(ExternalDriveInfo drive, string actionName, string successMessage)
+    {
+        var driveLetter = NormalizeDriveLetter(drive.DriveLetter);
+        if (string.IsNullOrWhiteSpace(driveLetter))
+        {
+            return DriveActionResult.Fail("Drive does not have a valid drive letter.");
+        }
+
+        if (_driveLetterReleasedWaiter(driveLetter, TimeSpan.FromMilliseconds(EjectVerificationTimeoutMilliseconds)))
+        {
+            return DriveActionResult.Ok(successMessage);
+        }
+
+        return DriveActionResult.Fail(
+            $"Windows accepted the {actionName} request for {drive.DisplayName}, but {driveLetter} is still mounted.");
+    }
+
     private DriveActionCommandResult TryForceUnmountWithElevation(ExternalDriveInfo drive, string rootPath)
     {
         var driveLetter = NormalizeDriveLetter(drive.DriveLetter);
@@ -605,6 +635,32 @@ public sealed class DriveActionService
         using var identity = WindowsIdentity.GetCurrent();
         var principal = new WindowsPrincipal(identity);
         return principal.IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
+    private static bool WaitForDriveLetterRelease(
+        string driveLetter,
+        TimeSpan timeout,
+        Func<string, bool> driveLetterAvailable)
+    {
+        var normalized = NormalizeDriveLetter(driveLetter);
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return false;
+        }
+
+        var deadline = DateTimeOffset.UtcNow.Add(timeout);
+        do
+        {
+            if (driveLetterAvailable(normalized))
+            {
+                return true;
+            }
+
+            Thread.Sleep(EjectVerificationPollMilliseconds);
+        }
+        while (DateTimeOffset.UtcNow < deadline);
+
+        return driveLetterAvailable(normalized);
     }
 
     private static string EscapePowerShellSingleQuotedString(string value) =>

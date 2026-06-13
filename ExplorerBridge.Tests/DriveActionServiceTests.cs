@@ -131,12 +131,31 @@ public sealed class DriveActionServiceTests
         var service = new DriveActionService(
             settingsService,
             new LogService(Path.Combine(workspace.Root, "drive-action-logs")),
-            ejectRunner: drive => DriveActionResult.Ok($"Eject requested for {drive.DisplayName}."));
+            ejectRunner: drive => DriveActionResult.Ok($"Eject requested for {drive.DisplayName}."),
+            driveLetterReleasedWaiter: (_, _) => true);
 
         var result = service.Eject(CreateDrive());
 
         Assert.True(result.Success);
-        Assert.Contains("Eject requested", result.Message);
+        Assert.Contains("Eject completed", result.Message);
+    }
+
+    [Fact]
+    public void EjectReportsStillMountedWhenDriveLetterDoesNotRelease()
+    {
+        using var workspace = new TestWorkspace();
+        var settingsService = workspace.CreateSettingsService();
+        settingsService.Load();
+        var service = new DriveActionService(
+            settingsService,
+            new LogService(Path.Combine(workspace.Root, "drive-action-logs")),
+            ejectRunner: drive => DriveActionResult.Ok($"Eject requested for {drive.DisplayName}."),
+            driveLetterReleasedWaiter: (_, _) => false);
+
+        var result = service.Eject(CreateDrive());
+
+        Assert.False(result.Success);
+        Assert.Contains("still mounted", result.Message);
     }
 
     [Fact]
@@ -160,7 +179,8 @@ public sealed class DriveActionServiceTests
                 ejectRequested = true;
                 return DriveActionResult.Ok($"Eject requested for {drive.DisplayName}.");
             },
-            isAdministrator: () => true);
+            isAdministrator: () => true,
+            driveLetterReleasedWaiter: (_, _) => true);
 
         var result = service.Eject(CreateDrive(), force: true);
 
@@ -194,7 +214,8 @@ public sealed class DriveActionServiceTests
                 elevatedScripts.Add(script);
                 return new DriveActionCommandResult(0, "ok", string.Empty);
             },
-            isAdministrator: () => false);
+            isAdministrator: () => false,
+            driveLetterReleasedWaiter: (_, _) => true);
 
         var result = service.Eject(CreateDrive(), force: true);
 
@@ -205,6 +226,26 @@ public sealed class DriveActionServiceTests
         Assert.Contains("Dismount-Volume", script);
         Assert.Contains("fsutil.exe volume dismount", script);
         Assert.Contains("InvokeVerb('Eject')", script);
+    }
+
+    [Fact]
+    public void ForceEjectReportsStillMountedWhenDriveLetterDoesNotRelease()
+    {
+        using var workspace = new TestWorkspace();
+        var settingsService = workspace.CreateSettingsService();
+        settingsService.Load();
+        var service = new DriveActionService(
+            settingsService,
+            new LogService(Path.Combine(workspace.Root, "drive-action-logs")),
+            powerShellRunner: _ => new DriveActionCommandResult(0, "ok", string.Empty),
+            ejectRunner: drive => DriveActionResult.Ok($"Eject requested for {drive.DisplayName}."),
+            isAdministrator: () => true,
+            driveLetterReleasedWaiter: (_, _) => false);
+
+        var result = service.Eject(CreateDrive(), force: true);
+
+        Assert.False(result.Success);
+        Assert.Contains("still mounted", result.Message);
     }
 
     [Fact]
@@ -258,7 +299,8 @@ public sealed class DriveActionServiceTests
                 elevatedScripts?.Add(script);
                 return new DriveActionCommandResult(0, "ok", string.Empty);
             },
-            isAdministrator: isAdministrator ?? (() => true));
+            isAdministrator: isAdministrator ?? (() => true),
+            driveLetterReleasedWaiter: (_, _) => true);
     }
 
     private static ExternalDriveInfo CreateDrive() => new()
