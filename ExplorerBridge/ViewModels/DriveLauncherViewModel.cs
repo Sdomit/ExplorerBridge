@@ -17,6 +17,7 @@ public sealed class DriveLauncherViewModel : ObservableObject
     private readonly SettingsService _settingsService;
     private readonly FavoriteService _favoriteService;
     private readonly DriveActionService _driveActionService;
+    private readonly DriveUsageService _driveUsageService;
     private readonly PathActionService _pathActionService;
     private readonly NotificationService _notificationService;
     private readonly LogService _logService;
@@ -32,6 +33,7 @@ public sealed class DriveLauncherViewModel : ObservableObject
         SettingsService settingsService,
         FavoriteService favoriteService,
         DriveActionService driveActionService,
+        DriveUsageService driveUsageService,
         PathActionService pathActionService,
         NotificationService notificationService,
         LogService logService)
@@ -40,6 +42,7 @@ public sealed class DriveLauncherViewModel : ObservableObject
         _settingsService = settingsService;
         _favoriteService = favoriteService;
         _driveActionService = driveActionService;
+        _driveUsageService = driveUsageService;
         _pathActionService = pathActionService;
         _notificationService = notificationService;
         _logService = logService;
@@ -409,7 +412,11 @@ public sealed class DriveLauncherViewModel : ObservableObject
             return;
         }
 
-        var result = await Task.Run(() => _driveActionService.Unmount(drive, force));
+        var actionText = force ? "force unmount" : "unmount";
+        var result = await RunDriveActionWithUsageFlowAsync(
+            drive,
+            actionText,
+            () => _driveActionService.Unmount(drive, force));
         _notificationService.Show(result.Message);
         await RefreshAsync();
     }
@@ -448,10 +455,100 @@ public sealed class DriveLauncherViewModel : ObservableObject
             return;
         }
 
-        var result = await Task.Run(() => _driveActionService.Eject(drive, force));
+        var actionText = force ? "force eject" : "eject";
+        var result = await RunDriveActionWithUsageFlowAsync(
+            drive,
+            actionText,
+            () => _driveActionService.Eject(drive, force));
         _notificationService.Show(result.Message);
         await RefreshAsync();
     }
+
+    private async Task<DriveActionResult> RunDriveActionWithUsageFlowAsync(
+        ExternalDriveInfo drive,
+        string actionText,
+        Func<DriveActionResult> action)
+    {
+        if (!await TryResolveDriveUsageAsync(drive, actionText))
+        {
+            return DriveActionResult.Fail($"{ToSentenceCase(actionText)} canceled.");
+        }
+
+        var result = await Task.Run(action);
+        if (result.Success)
+        {
+            return result;
+        }
+
+        if (!await TryResolveDriveUsageAsync(drive, actionText))
+        {
+            return result;
+        }
+
+        return await Task.Run(action);
+    }
+
+    private async Task<bool> TryResolveDriveUsageAsync(ExternalDriveInfo drive, string actionText)
+    {
+        var report = await Task.Run(() => _driveUsageService.Scan(drive));
+        if (!report.HasBlockers)
+        {
+            return true;
+        }
+
+        var decision = ExplorerBridge.Views.DriveUsageWindow.ShowDialog(GetActiveOwnerWindow(), report, actionText);
+        if (decision.Decision == DriveUsageDecision.Cancel)
+        {
+            return false;
+        }
+
+        if (decision.Decision == DriveUsageDecision.CloseSelected)
+        {
+            var closeResult = await Task.Run(() => _driveUsageService.RequestClose(drive.RootPath, decision.SelectedProcesses));
+            ShowCloseResult(closeResult);
+            await Task.Delay(1500);
+        }
+
+        return true;
+    }
+
+    private void ShowCloseResult(DriveUsageCloseResult result)
+    {
+        if (!result.HasAnyResult)
+        {
+            return;
+        }
+
+        if (result.Closed.Count > 0)
+        {
+            _notificationService.Show($"Close requested for {result.Closed.Count} app(s).");
+            return;
+        }
+
+        if (result.Failed.Count > 0)
+        {
+            _notificationService.Show(result.Failed[0]);
+            return;
+        }
+
+        if (result.Skipped.Count > 0)
+        {
+            _notificationService.Show(result.Skipped[0]);
+        }
+    }
+
+    private static Window? GetActiveOwnerWindow() =>
+        System.Windows.Application.Current.Windows
+            .OfType<Window>()
+            .FirstOrDefault(window => window.IsActive) ??
+        System.Windows.Application.Current.Windows
+            .OfType<Window>()
+            .FirstOrDefault(window => window.IsVisible);
+
+    private static string ToSentenceCase(string value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? value
+            : char.ToUpperInvariant(value[0]) + value[1..];
 
     private ExternalDriveInfo? GetDrive(object? parameter) => parameter as ExternalDriveInfo ?? SelectedDrive;
 

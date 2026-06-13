@@ -18,6 +18,7 @@ public partial class App : System.Windows.Application
     private RecentPathService? _recentPathService;
     private FavoriteService? _favoriteService;
     private DriveActionService? _driveActionService;
+    private DriveUsageService? _driveUsageService;
     private ProjectWorkspaceService? _projectWorkspaceService;
     private ExternalDriveService? _externalDriveService;
     private ExplorerPathService? _explorerPathService;
@@ -63,6 +64,7 @@ public partial class App : System.Windows.Application
         _recentPathService = new RecentPathService(_settingsService, _logService);
         _favoriteService = new FavoriteService(_settingsService, _logService);
         _driveActionService = new DriveActionService(_settingsService, _logService);
+        _driveUsageService = new DriveUsageService(_logService);
         _projectWorkspaceService = new ProjectWorkspaceService(_settingsService, _logService);
         _externalDriveService = new ExternalDriveService(_logService, _settingsService);
         _explorerPathService = new ExplorerPathService(_logService);
@@ -136,6 +138,7 @@ public partial class App : System.Windows.Application
             _externalDriveService is null ||
             _favoriteService is null ||
             _driveActionService is null ||
+            _driveUsageService is null ||
             _pathActionService is null ||
             _notificationService is null ||
             _logService is null)
@@ -158,6 +161,7 @@ public partial class App : System.Windows.Application
                 _settingsService,
                 _favoriteService,
                 _driveActionService,
+                _driveUsageService,
                 _pathActionService,
                 _notificationService,
                 _logService);
@@ -189,6 +193,7 @@ public partial class App : System.Windows.Application
             _dialogPathService is null ||
             _pathActionService is null ||
             _driveActionService is null ||
+            _driveUsageService is null ||
             _notificationService is null ||
             _logService is null)
         {
@@ -215,6 +220,7 @@ public partial class App : System.Windows.Application
                 _dialogPathService,
                 _pathActionService,
                 _driveActionService,
+                _driveUsageService,
                 _notificationService,
                 _logService);
             var window = new QuickPaletteWindow(viewModel);

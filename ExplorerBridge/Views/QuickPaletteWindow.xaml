@@ -4,8 +4,8 @@
         xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
         Title="ExplorerBridge Quick Palette"
         Icon="{StaticResource ExplorerBridge.AppIconImage}"
-        Width="700"
-        Height="460"
+        Width="780"
+        Height="500"
         WindowStyle="None"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -171,7 +171,7 @@
                                                    Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2"
-                                                Width="182"
+                                                Width="292"
                                                 VerticalAlignment="Center">
                                         <WrapPanel HorizontalAlignment="Right">
                                             <Button MinWidth="54"
@@ -183,9 +183,20 @@
                                                     <fa:IconBlock Icon="FolderOpen"
                                                                   Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
                                                     <TextBlock Text="Open" />
+                                                    </StackPanel>
+                                                </Button>
+                                            <Button MinWidth="48"
+                                                    Height="28"
+                                                    Margin="6,0,0,0"
+                                                    Command="{Binding DataContext.OpenNewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <fa:IconBlock Icon="Plus"
+                                                                  Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                                    <TextBlock Text="New" />
                                                 </StackPanel>
                                             </Button>
-                                            <Button MinWidth="48"
+                                            <Button MinWidth="52"
                                                     Height="28"
                                                     Margin="6,0,0,0"
                                                     Command="{Binding DataContext.CopyPathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -194,6 +205,54 @@
                                                     <fa:IconBlock Icon="Copy"
                                                                   Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
                                                     <TextBlock Text="Copy" />
+                                                    </StackPanel>
+                                                </Button>
+                                        </WrapPanel>
+                                        <WrapPanel Margin="0,6,0,0"
+                                                   HorizontalAlignment="Right">
+                                            <Button MinWidth="76"
+                                                    Height="28"
+                                                    Command="{Binding DataContext.OpenTerminalCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <fa:IconBlock Icon="Terminal"
+                                                                  Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                                    <TextBlock Text="Terminal" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button MinWidth="54"
+                                                    Height="28"
+                                                    Margin="6,0,0,0"
+                                                    Command="{Binding DataContext.OpenCodeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <fa:IconBlock Icon="Code"
+                                                                  Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                                    <TextBlock Text="Code" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button MinWidth="54"
+                                                    Height="28"
+                                                    Margin="6,0,0,0"
+                                                    Visibility="{Binding IsDriveItem, Converter={StaticResource ExplorerBridge.BooleanToVisibilityConverter}}"
+                                                    Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <fa:IconBlock Icon="ThumbTack"
+                                                                  Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                                    <TextBlock Text="{Binding FavoriteActionText}" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button MinWidth="56"
+                                                    Height="28"
+                                                    Margin="6,0,0,0"
+                                                    Visibility="{Binding IsDriveItem, Converter={StaticResource ExplorerBridge.BooleanToVisibilityConverter}}"
+                                                    Command="{Binding DataContext.RenameDriveCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <fa:IconBlock Icon="PenToSquare"
+                                                                  Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                                    <TextBlock Text="Alias" />
                                                 </StackPanel>
                                             </Button>
                                         </WrapPanel>
@@ -243,6 +302,9 @@
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal">
                     <TextBlock Text="Enter opens"
+                               Foreground="{StaticResource ExplorerBridge.SubtleTextBrush}" />
+                    <TextBlock Margin="12,0,0,0"
+                               Text="Shift + Enter opens new"
                                Foreground="{StaticResource ExplorerBridge.SubtleTextBrush}" />
                     <TextBlock Margin="12,0,0,0"
                                Text="Ctrl + C copies path"

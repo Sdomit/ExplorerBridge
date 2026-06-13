@@ -20,6 +20,7 @@ public sealed class QuickPaletteViewModel : ObservableObject
     private readonly DialogPathService _dialogPathService;
     private readonly PathActionService _pathActionService;
     private readonly DriveActionService _driveActionService;
+    private readonly DriveUsageService _driveUsageService;
     private readonly NotificationService _notificationService;
     private readonly LogService _logService;
     private readonly List<QuickPaletteItemViewModel> _allItems = [];
@@ -39,6 +40,7 @@ public sealed class QuickPaletteViewModel : ObservableObject
         DialogPathService dialogPathService,
         PathActionService pathActionService,
         DriveActionService driveActionService,
+        DriveUsageService driveUsageService,
         NotificationService notificationService,
         LogService logService)
     {
@@ -52,6 +54,7 @@ public sealed class QuickPaletteViewModel : ObservableObject
         _dialogPathService = dialogPathService;
         _pathActionService = pathActionService;
         _driveActionService = driveActionService;
+        _driveUsageService = driveUsageService;
         _notificationService = notificationService;
         _logService = logService;
 
@@ -61,6 +64,8 @@ public sealed class QuickPaletteViewModel : ObservableObject
         CopyPathCommand = new RelayCommand(parameter => CopyPath(GetItem(parameter)));
         OpenTerminalCommand = new RelayCommand(parameter => OpenTerminal(GetItem(parameter)));
         OpenCodeCommand = new RelayCommand(parameter => OpenCode(GetItem(parameter)));
+        ToggleFavoriteCommand = new RelayCommand(parameter => _ = ToggleFavoriteAsync(GetItem(parameter)));
+        RenameDriveCommand = new RelayCommand(parameter => _ = RenameDriveAsync(GetItem(parameter)));
         EjectCommand = new RelayCommand(parameter => _ = EjectItemAsync(GetItem(parameter), force: false));
         ForceEjectCommand = new RelayCommand(parameter => _ = EjectItemAsync(GetItem(parameter), force: true));
     }
@@ -80,6 +85,10 @@ public sealed class QuickPaletteViewModel : ObservableObject
     public ICommand OpenTerminalCommand { get; }
 
     public ICommand OpenCodeCommand { get; }
+
+    public ICommand ToggleFavoriteCommand { get; }
+
+    public ICommand RenameDriveCommand { get; }
 
     public ICommand EjectCommand { get; }
 
@@ -370,6 +379,54 @@ public sealed class QuickPaletteViewModel : ObservableObject
         _notificationService.Show(message);
     }
 
+    private async Task ToggleFavoriteAsync(QuickPaletteItemViewModel? item)
+    {
+        if (item?.Drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        var isFavorite = _favoriteService.ToggleDrive(item.Drive);
+        _notificationService.Show(isFavorite
+            ? $"Pinned drive: {item.Drive.DisplayName}"
+            : $"Unpinned drive: {item.Drive.DisplayName}");
+        await RefreshAsync();
+    }
+
+    private async Task RenameDriveAsync(QuickPaletteItemViewModel? item)
+    {
+        if (item?.Drive is null)
+        {
+            _notificationService.Show("Select a drive first.");
+            return;
+        }
+
+        var owner = GetActiveOwnerWindow();
+        if (owner is null)
+        {
+            _notificationService.Show("Could not show alias dialog.");
+            return;
+        }
+
+        var drive = item.Drive;
+        var alias = ExplorerBridge.Views.TextInputWindow.Prompt(
+            owner,
+            "Drive alias",
+            $"Alias for {drive.SecondaryDisplayName}",
+            drive.Alias);
+        if (alias is null)
+        {
+            return;
+        }
+
+        _favoriteService.RenameDrive(drive, alias);
+        _notificationService.Show(string.IsNullOrWhiteSpace(alias)
+            ? $"Cleared alias: {drive.SecondaryDisplayName}"
+            : $"Renamed drive: {alias.Trim()}");
+        await RefreshAsync();
+    }
+
     private async Task EjectItemAsync(QuickPaletteItemViewModel? item, bool force)
     {
         if (item?.Drive is null)
@@ -393,12 +450,89 @@ public sealed class QuickPaletteViewModel : ObservableObject
             return;
         }
 
-        var result = await Task.Run(() => _driveActionService.Eject(drive, force));
+        var actionText = force ? "force eject" : "eject";
+        var result = await RunDriveActionWithUsageFlowAsync(
+            drive,
+            actionText,
+            () => _driveActionService.Eject(drive, force));
         _notificationService.Show(result.Message);
 
         if (result.Success)
         {
             await RefreshAsync();
+        }
+    }
+
+    private async Task<DriveActionResult> RunDriveActionWithUsageFlowAsync(
+        ExternalDriveInfo drive,
+        string actionText,
+        Func<DriveActionResult> action)
+    {
+        if (!await TryResolveDriveUsageAsync(drive, actionText))
+        {
+            return DriveActionResult.Fail($"{ToSentenceCase(actionText)} canceled.");
+        }
+
+        var result = await Task.Run(action);
+        if (result.Success)
+        {
+            return result;
+        }
+
+        if (!await TryResolveDriveUsageAsync(drive, actionText))
+        {
+            return result;
+        }
+
+        return await Task.Run(action);
+    }
+
+    private async Task<bool> TryResolveDriveUsageAsync(ExternalDriveInfo drive, string actionText)
+    {
+        var report = await Task.Run(() => _driveUsageService.Scan(drive));
+        if (!report.HasBlockers)
+        {
+            return true;
+        }
+
+        var decision = ExplorerBridge.Views.DriveUsageWindow.ShowDialog(GetActiveOwnerWindow(), report, actionText);
+        if (decision.Decision == DriveUsageDecision.Cancel)
+        {
+            return false;
+        }
+
+        if (decision.Decision == DriveUsageDecision.CloseSelected)
+        {
+            var closeResult = await Task.Run(() => _driveUsageService.RequestClose(drive.RootPath, decision.SelectedProcesses));
+            ShowCloseResult(closeResult);
+            await Task.Delay(1500);
+        }
+
+        return true;
+    }
+
+    private void ShowCloseResult(DriveUsageCloseResult result)
+    {
+        if (!result.HasAnyResult)
+        {
+            return;
+        }
+
+        if (result.Closed.Count > 0)
+        {
+            _notificationService.Show($"Close requested for {result.Closed.Count} app(s).");
+            return;
+        }
+
+        if (result.Failed.Count > 0)
+        {
+            _notificationService.Show(result.Failed[0]);
+            return;
+        }
+
+        if (result.Skipped.Count > 0)
+        {
+            _notificationService.Show(result.Skipped[0]);
         }
     }
 
@@ -423,4 +557,17 @@ public sealed class QuickPaletteViewModel : ObservableObject
     };
 
     private QuickPaletteItemViewModel? GetItem(object? parameter) => parameter as QuickPaletteItemViewModel ?? SelectedItem;
+
+    private static Window? GetActiveOwnerWindow() =>
+        System.Windows.Application.Current.Windows
+            .OfType<Window>()
+            .FirstOrDefault(window => window.IsActive) ??
+        System.Windows.Application.Current.Windows
+            .OfType<Window>()
+            .FirstOrDefault(window => window.IsVisible);
+
+    private static string ToSentenceCase(string value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? value
+            : char.ToUpperInvariant(value[0]) + value[1..];
 }

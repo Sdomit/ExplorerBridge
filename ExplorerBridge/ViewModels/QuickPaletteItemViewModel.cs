@@ -22,6 +22,8 @@ public sealed class QuickPaletteItemViewModel
 
     public bool IsDriveItem => Drive is not null;
 
+    public string FavoriteActionText => Drive?.IsFavorite == true ? "Unpin" : "Pin";
+
     public string Badge => IsDriveItem ? Drive!.CategoryBadgeText : Kind;
 
     public string SearchText =>

@@ -102,52 +102,81 @@
                                        Text="Edit shortcut modifiers and keys, then save to re-register them."
                                        Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
 
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="150" />
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="52" />
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="84" />
+                                    <ColumnDefinition Width="116" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Action" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Column="1" HorizontalAlignment="Center" Text="On" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Column="2" HorizontalAlignment="Center" Text="Ctrl" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Column="3" HorizontalAlignment="Center" Text="Alt" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Column="4" HorizontalAlignment="Center" Text="Shift" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Column="5" HorizontalAlignment="Center" Text="Win" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Column="6" HorizontalAlignment="Center" Text="Key" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                                <TextBlock Grid.Column="7" Text="Shortcut" FontWeight="SemiBold" Style="{StaticResource MetricLabelStyle}" />
+                            </Grid>
+
                             <ItemsControl ItemsSource="{Binding Hotkeys}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="168" />
-                                                <ColumnDefinition Width="76" />
-                                                <ColumnDefinition Width="64" />
-                                                <ColumnDefinition Width="64" />
-                                                <ColumnDefinition Width="70" />
-                                                <ColumnDefinition Width="64" />
-                                                <ColumnDefinition Width="90" />
-                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" MinWidth="150" />
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="52" />
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="84" />
+                                                <ColumnDefinition Width="116" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0"
                                                        VerticalAlignment="Center"
                                                        Text="{Binding Label}"
+                                                       TextTrimming="CharacterEllipsis"
                                                        Style="{StaticResource MetricLabelStyle}" />
                                             <CheckBox Grid.Column="1"
-                                                      Width="66"
-                                                      Content="On"
+                                                      Width="38"
+                                                      HorizontalAlignment="Center"
+                                                      ToolTip="Enabled"
                                                       IsChecked="{Binding Enabled}" />
                                             <CheckBox Grid.Column="2"
-                                                      Width="56"
-                                                      Content="Ctrl"
+                                                      Width="38"
+                                                      HorizontalAlignment="Center"
+                                                      ToolTip="Ctrl"
                                                       IsChecked="{Binding Ctrl}" />
                                             <CheckBox Grid.Column="3"
-                                                      Width="56"
-                                                      Content="Alt"
+                                                      Width="38"
+                                                      HorizontalAlignment="Center"
+                                                      ToolTip="Alt"
                                                       IsChecked="{Binding Alt}" />
                                             <CheckBox Grid.Column="4"
-                                                      Width="62"
-                                                      Content="Shift"
+                                                      Width="38"
+                                                      HorizontalAlignment="Center"
+                                                      ToolTip="Shift"
                                                       IsChecked="{Binding Shift}" />
                                             <CheckBox Grid.Column="5"
-                                                      Width="56"
-                                                      Content="Win"
+                                                      Width="38"
+                                                      HorizontalAlignment="Center"
+                                                      ToolTip="Win"
                                                       IsChecked="{Binding Win}" />
                                             <TextBox Grid.Column="6"
                                                      Height="32"
-                                                     Margin="8,0,0,0"
+                                                     Margin="6,0"
+                                                     HorizontalContentAlignment="Center"
                                                      Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" />
                                             <TextBlock Grid.Column="7"
-                                                       Margin="10,0,0,0"
+                                                       Margin="6,0,0,0"
                                                        VerticalAlignment="Center"
                                                        Text="{Binding DisplayText}"
+                                                       TextTrimming="CharacterEllipsis"
                                                        Style="{StaticResource MetricValueStyle}" />
                                         </Grid>
                                     </DataTemplate>

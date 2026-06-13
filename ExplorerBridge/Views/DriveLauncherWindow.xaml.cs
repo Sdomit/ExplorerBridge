@@ -18,6 +18,7 @@ public partial class DriveLauncherWindow : Window
         _showSettings = showSettings;
         ViewModel = viewModel;
         DataContext = viewModel;
+        Deactivated += Window_Deactivated;
     }
 
     public DriveLauncherViewModel ViewModel { get; }
@@ -81,6 +82,11 @@ public partial class DriveLauncherWindow : Window
     }
 
     private void Close_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void Window_Deactivated(object? sender, EventArgs e)
     {
         Close();
     }
