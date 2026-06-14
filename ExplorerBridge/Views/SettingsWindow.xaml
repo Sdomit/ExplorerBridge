@@ -91,6 +91,7 @@
             </Grid>
 
             <ScrollViewer Grid.Row="1"
+                          Padding="0,0,8,12"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
@@ -193,33 +194,45 @@
                                        Text="Controls that change what ExplorerBridge does while running in the tray."
                                        Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
 
-                            <UniformGrid Columns="2">
-                                <CheckBox Content="Enable drive launcher"
-                                          IsChecked="{Binding EnableDriveLauncher}" />
-                                <CheckBox Content="Enable path sync"
-                                          IsChecked="{Binding EnablePathSync}" />
-                                <CheckBox Margin="0,8,0,0"
-                                          Content="Show toast notifications"
-                                          IsChecked="{Binding ShowToastNotifications}" />
-                                <CheckBox Margin="0,8,0,0"
-                                          Content="Open paths in a new Explorer window"
-                                          IsChecked="{Binding OpenInNewWindowDefault}" />
-                                <CheckBox Margin="0,8,0,0"
-                                          Content="Show network paths"
-                                          IsChecked="{Binding ShowNetworkPaths}" />
-                                <CheckBox Margin="0,8,0,0"
-                                          Content="Navigate Open/Save dialogs"
-                                          IsChecked="{Binding EnableDialogPathSupport}" />
-                                <CheckBox Margin="0,8,0,0"
-                                          Content="Drive event notifications"
-                                          IsChecked="{Binding ShowDriveEventNotifications}" />
-                                <CheckBox Margin="0,8,0,0"
-                                          Content="Emergency force drive actions"
-                                          IsChecked="{Binding EnableForceDriveActions}" />
-                                <CheckBox Margin="0,8,0,0"
-                                          Content="Start with Windows"
-                                          IsChecked="{Binding StartWithWindows}" />
-                            </UniformGrid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="54" />
+                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="54" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="34" />
+                                    <RowDefinition Height="34" />
+                                    <RowDefinition Height="34" />
+                                    <RowDefinition Height="34" />
+                                    <RowDefinition Height="34" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Enable drive launcher" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" Width="44" HorizontalAlignment="Right" ToolTip="Enable drive launcher" IsChecked="{Binding EnableDriveLauncher}" />
+                                <TextBlock Grid.Row="0" Grid.Column="3" VerticalAlignment="Center" Text="Enable path sync" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="0" Grid.Column="4" Width="44" HorizontalAlignment="Right" ToolTip="Enable path sync" IsChecked="{Binding EnablePathSync}" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Show toast notifications" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="1" Grid.Column="1" Width="44" HorizontalAlignment="Right" ToolTip="Show toast notifications" IsChecked="{Binding ShowToastNotifications}" />
+                                <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Text="Open paths in a new Explorer window" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="1" Grid.Column="4" Width="44" HorizontalAlignment="Right" ToolTip="Open paths in a new Explorer window" IsChecked="{Binding OpenInNewWindowDefault}" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Show network paths" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" Width="44" HorizontalAlignment="Right" ToolTip="Show network paths" IsChecked="{Binding ShowNetworkPaths}" />
+                                <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Text="Navigate Open/Save dialogs" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="2" Grid.Column="4" Width="44" HorizontalAlignment="Right" ToolTip="Navigate Open/Save dialogs" IsChecked="{Binding EnableDialogPathSupport}" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="Drive event notifications" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="3" Grid.Column="1" Width="44" HorizontalAlignment="Right" ToolTip="Drive event notifications" IsChecked="{Binding ShowDriveEventNotifications}" />
+                                <TextBlock Grid.Row="3" Grid.Column="3" VerticalAlignment="Center" Text="Emergency force drive actions" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="3" Grid.Column="4" Width="44" HorizontalAlignment="Right" ToolTip="Emergency force drive actions" IsChecked="{Binding EnableForceDriveActions}" />
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Start with Windows" TextTrimming="CharacterEllipsis" Style="{StaticResource MetricValueStyle}" />
+                                <CheckBox Grid.Row="4" Grid.Column="1" Width="44" HorizontalAlignment="Right" ToolTip="Start with Windows" IsChecked="{Binding StartWithWindows}" />
+                            </Grid>
 
                             <TextBlock Margin="0,10,0,0"
                                        Text="{Binding ForceDriveActionsStatusText}"
