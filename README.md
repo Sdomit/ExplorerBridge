@@ -21,9 +21,10 @@
 
 ## Download
 
-Grab the latest portable Windows build from the [ExplorerBridge releases page](https://github.com/Sdomit/ExplorerBridge/releases/latest).
+Grab the latest Windows installer or portable build from the [ExplorerBridge releases page](https://github.com/Sdomit/ExplorerBridge/releases/latest).
 
-The release ZIP contains `ExplorerBridge.exe` and its runtime files. Extract it anywhere, start `ExplorerBridge.exe`, and use the tray icon or hotkeys to open the tools.
+- Use the MSI installer for the normal Windows install experience with Start Menu and Desktop shortcuts.
+- Use the portable ZIP when you want to extract ExplorerBridge anywhere and run `ExplorerBridge.exe` directly.
 
 ## What ExplorerBridge Does
 
@@ -99,6 +100,14 @@ Create a self-contained release build:
 ```
 
 Published files are written to `artifacts\ExplorerBridge-Release-win-x64`.
+
+Create an MSI installer:
+
+```powershell
+.\build-installer.ps1
+```
+
+The installer is written to `artifacts\ExplorerBridge-v1.0.0-win-x64-setup.msi`.
 
 ## Project Notes
 
