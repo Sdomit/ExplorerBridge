@@ -1,32 +1,66 @@
-# ExplorerBridge
+<p align="center">
+  <img src="ExplorerBridge/Assets/pendrive.png" width="112" alt="ExplorerBridge icon" />
+</p>
 
-ExplorerBridge is a Windows-only productivity tray app for quickly opening external drives and moving between File Explorer folders.
+<h1 align="center">ExplorerBridge</h1>
 
-## What It Does
+<p align="center">
+  A fast Windows tray companion for external drives, project folders, quick jumping, and safer eject workflows.
+</p>
 
-- Shows connected external drives with `Ctrl + Alt + D`.
-- Opens a unified quick palette with `Ctrl + Alt + Space` for drives, projects, favorites, recent paths, clipboard paths, and the last captured folder.
-- Detects USB-connected fixed disks, so external SSDs and HDDs can appear even when Windows reports them as `Fixed`.
-- Lets docked fixed drives be explicitly included when Windows reports a USB/SATA dock as an internal SATA disk.
-- Captures the active File Explorer folder with `Ctrl + Alt + C`.
-- Opens or navigates to the last captured folder with `Ctrl + Alt + V` or `Ctrl + G`.
-- Pins favorite folders from the active File Explorer window.
-- Pins favorite external drives in the drive launcher, sorts them first, and supports friendly drive aliases.
-- Manages named project workspaces for groups of folders such as source, renders, assets, caches, and delivery.
-- Optionally shows network path favorites and marks unavailable paths as missing/offline.
-- Offers folder actions for copy path, open terminal here, and open in a configured code editor.
-- Optionally navigates supported standard Windows Open/Save dialogs to a known folder.
-- Shows diagnostics for hotkeys, settings/log paths, and live drive detection.
-- Notifies when external drives are connected, removed, or below the configured free-space threshold.
-- Includes an emergency force mode that asks Windows to force-dismount a volume before ejecting or unmounting it.
-- Ejects external drives through the Windows shell eject flow.
-- Unmounts and remounts drive-letter mount points through Windows `mountvol`.
-- Lets shortcuts be edited, enabled, or disabled in Settings.
-- Can register itself to start with Windows for the current user.
-- Stores settings, favorites, recent paths, drive aliases, and project workspaces locally under `%AppData%\ExplorerBridge`.
-- Runs as a normal user and avoids destructive drive or file operations.
+<p align="center">
+  <a href="https://github.com/Sdomit/ExplorerBridge/releases/latest">
+    <img alt="Latest release" src="https://img.shields.io/github/v/release/Sdomit/ExplorerBridge?style=for-the-badge" />
+  </a>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows-2D8CFF?style=for-the-badge" />
+  <img alt=".NET" src="https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge" />
+  <img alt="UI" src="https://img.shields.io/badge/UI-WPF-1F6FEB?style=for-the-badge" />
+</p>
 
-## Build
+---
+
+## Download
+
+Grab the latest portable Windows build from the [ExplorerBridge releases page](https://github.com/Sdomit/ExplorerBridge/releases/latest).
+
+The release ZIP contains `ExplorerBridge.exe` and its runtime files. Extract it anywhere, start `ExplorerBridge.exe`, and use the tray icon or hotkeys to open the tools.
+
+## What ExplorerBridge Does
+
+ExplorerBridge is built for people who bounce between removable drives, project folders, creative app dialogs, and File Explorer all day.
+
+| Area | What you get |
+| --- | --- |
+| External drives | A searchable drive launcher for removable disks, USB SSDs, docked drives, aliases, favorites, eject, unmount, remount, and force mode. |
+| Quick palette | One popup for captured folders, clipboard folders, recent paths, favorites, projects, drives, terminal, code editor, copy path, and Open/Save dialog navigation. |
+| Safer ejection | ExplorerBridge can detect apps using a drive, show the blockers, request graceful close, and retry eject or unmount without force-killing apps. |
+| Workflow memory | Stores recent paths, favorite paths, drive aliases, included fixed drives, and project workspaces under `%AppData%\ExplorerBridge`. |
+| Diagnostics | Built-in settings, logs, hotkey status, and live drive detection checks. |
+
+## Highlights
+
+- `Ctrl + Alt + D` opens the external drive launcher.
+- `Ctrl + Alt + Space` opens the quick palette.
+- `Ctrl + Alt + C` captures the active File Explorer folder.
+- `Ctrl + Alt + V` opens the captured folder.
+- `Ctrl + G` quick-jumps to the captured folder.
+- Optional startup registration for the current Windows user.
+- Optional standard Windows Open/Save dialog navigation.
+- Conservative drive actions: no formatting, no file moving, no indexing, and no drive-content writes.
+
+## Drive Safety Model
+
+ExplorerBridge treats drive operations carefully:
+
+- Normal eject uses the Windows shell eject flow.
+- Normal unmount removes the drive-letter mount point through Windows `mountvol`.
+- Force mode asks Windows to force-dismount before ejecting or unmounting.
+- If a drive is busy, ExplorerBridge scans for likely blocker processes and asks before closing anything.
+- Close requests are graceful. ExplorerBridge does not force-kill user apps.
+
+Force mode can still be risky if files are actively writing. Finish copies and saves before ejecting a drive.
+
+## Build From Source
 
 Requirements:
 
@@ -40,56 +74,46 @@ Build:
 dotnet build ExplorerBridge.sln
 ```
 
-Run automated tests:
+Run tests:
 
 ```powershell
 dotnet test ExplorerBridge.sln
 ```
 
-`System.Management` is the only NuGet dependency. It is used because .NET 8 does not include WMI APIs in the base WPF template, and WMI is needed to map USB physical disks to mounted drive letters.
-
-## Run
+Run locally:
 
 ```powershell
 dotnet run --project ExplorerBridge\ExplorerBridge.csproj
 ```
 
-The app starts in the system tray and does not open a main window on startup.
-
-## Publish
-
-Create a portable Release build:
+Create a portable release build:
 
 ```powershell
 .\publish-explorerbridge.ps1
 ```
 
-The published app is written to `artifacts\ExplorerBridge-Release-win-x64`. Pass `-SelfContained` to include the .NET runtime in the output folder. The Settings window includes a Start with Windows option that registers or removes ExplorerBridge under the current user's Windows startup apps.
+Create a self-contained release build:
 
-## Default Shortcuts
+```powershell
+.\publish-explorerbridge.ps1 -SelfContained
+```
 
-- `Ctrl + Alt + D`: show external drives
-- `Ctrl + Alt + Space`: show quick palette
-- `Ctrl + Alt + C`: capture active File Explorer folder
-- `Ctrl + Alt + V`: open captured path
-- `Ctrl + G`: quick jump to captured path
+Published files are written to `artifacts\ExplorerBridge-Release-win-x64`.
 
-## Known Limitations
+## Project Notes
 
-- Open/Save dialog support is opt-in and conservative. It targets standard Windows dialogs with writable path fields and reports unsupported dialogs instead of forcing automation. Generic Windows dialogs plus Chrome, Edge, and Photoshop have been exercised successfully; apps with heavily customized pickers such as DaVinci Resolve may still require future app-aware profiles.
-- Emergency force mode can corrupt files if writes are still in progress, and Windows may still refuse force dismount/eject without administrator rights.
-- Eject relies on the Windows shell. If Windows reports that the drive is busy, close open files and try again.
-- Normal Unmount removes the drive-letter mount point and keeps a local record so ExplorerBridge can offer a Mount action later. Emergency force mode can ask Windows to force-dismount before unmount/eject, but that path is riskier and may require elevation.
-- Drive type labels are best-effort based on WMI metadata and Windows drive information.
-- Favorite external drives are matched by best-effort metadata such as model, volume label, drive letter, and root path.
-- Some HDD docks expose inserted disks as SATA/internal instead of USB/external. Add those drive letters under Settings > Included fixed drives.
-- Explorer path sync focuses on normal File Explorer windows; special shell locations such as This PC, Recycle Bin, Control Panel, and search results are rejected when they do not resolve to real folder paths.
+- Architecture notes live in [`docs/architecture.md`](docs/architecture.md).
+- Manual release checks live in [`docs/smoke-test-checklist.md`](docs/smoke-test-checklist.md).
+- Future creative-app workflow ideas live in [`docs/future-roadmap.md`](docs/future-roadmap.md).
+- Settings and logs are stored under `%AppData%\ExplorerBridge`.
 
-## Local Data
+## Known Limits
 
-- Settings: `%AppData%\ExplorerBridge\settings.json`
-- Logs: `%AppData%\ExplorerBridge\logs`
+- Open/Save dialog support targets standard Windows dialogs. Generic Windows dialogs plus Chrome, Edge, and Photoshop have been exercised successfully. Apps with heavily customized pickers, such as DaVinci Resolve, may need future app-aware profiles.
+- Some HDD docks expose inserted disks as fixed SATA/internal disks. Add those drive letters under Settings > Included fixed drives.
+- Drive labels and external-drive type detection are best-effort based on Windows drive and WMI metadata.
+- Explorer path sync focuses on normal File Explorer folders. Special shell locations such as This PC, Recycle Bin, Control Panel, and search results are rejected when they do not resolve to real folders.
 
-Manual release checks live in [`docs/smoke-test-checklist.md`](docs/smoke-test-checklist.md).
+## Version
 
-ExplorerBridge does not index files, scan folder contents, move files, rename drives in Windows, format drives, or write to external drives. Drive actions are limited to Windows shell eject requests and reversible drive-letter mount point changes. Friendly drive aliases are local ExplorerBridge labels only.
+Current release: `v1.0.0`
