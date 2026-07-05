@@ -10,20 +10,25 @@
         <BitmapImage x:Key="ExplorerBridge.AppIconImage"
                      UriSource="pack://application:,,,/Assets/pendrive.png" />
 
-        <SolidColorBrush x:Key="ExplorerBridge.AppBackgroundBrush" Color="#0E1115" />
-        <SolidColorBrush x:Key="ExplorerBridge.SurfaceBrush" Color="#191D22" />
-        <SolidColorBrush x:Key="ExplorerBridge.PanelBrush" Color="#222831" />
-        <SolidColorBrush x:Key="ExplorerBridge.ControlBrush" Color="#11161B" />
-        <SolidColorBrush x:Key="ExplorerBridge.ControlHoverBrush" Color="#303742" />
-        <SolidColorBrush x:Key="ExplorerBridge.AccentBrush" Color="#4DA3FF" />
-        <SolidColorBrush x:Key="ExplorerBridge.AccentSoftBrush" Color="#122D45" />
-        <SolidColorBrush x:Key="ExplorerBridge.TextBrush" Color="#F3F6FA" />
-        <SolidColorBrush x:Key="ExplorerBridge.MutedTextBrush" Color="#AAB2BD" />
-        <SolidColorBrush x:Key="ExplorerBridge.SubtleTextBrush" Color="#778290" />
-        <SolidColorBrush x:Key="ExplorerBridge.BorderBrush" Color="#3A414A" />
-        <SolidColorBrush x:Key="ExplorerBridge.BorderSoftBrush" Color="#343D48" />
-        <SolidColorBrush x:Key="ExplorerBridge.DangerBrush" Color="#FFB8C2" />
-        <SolidColorBrush x:Key="ExplorerBridge.DangerSurfaceBrush" Color="#3A2428" />
+        <SolidColorBrush x:Key="ExplorerBridge.AppBackgroundBrush" Color="#0B1016" />
+        <SolidColorBrush x:Key="ExplorerBridge.SurfaceBrush" Color="#151C24" />
+        <SolidColorBrush x:Key="ExplorerBridge.SurfaceRaisedBrush" Color="#1C2631" />
+        <SolidColorBrush x:Key="ExplorerBridge.PanelBrush" Color="#202A35" />
+        <SolidColorBrush x:Key="ExplorerBridge.ControlBrush" Color="#0E141B" />
+        <SolidColorBrush x:Key="ExplorerBridge.ControlHoverBrush" Color="#2B3642" />
+        <SolidColorBrush x:Key="ExplorerBridge.AccentBrush" Color="#56A8FF" />
+        <SolidColorBrush x:Key="ExplorerBridge.AccentSoftBrush" Color="#12273B" />
+        <SolidColorBrush x:Key="ExplorerBridge.SuccessBrush" Color="#9FE3A3" />
+        <SolidColorBrush x:Key="ExplorerBridge.SuccessSurfaceBrush" Color="#1B3523" />
+        <SolidColorBrush x:Key="ExplorerBridge.WarningBrush" Color="#FFD17A" />
+        <SolidColorBrush x:Key="ExplorerBridge.WarningSurfaceBrush" Color="#3A2B17" />
+        <SolidColorBrush x:Key="ExplorerBridge.TextBrush" Color="#F5F7FB" />
+        <SolidColorBrush x:Key="ExplorerBridge.MutedTextBrush" Color="#B0BBC8" />
+        <SolidColorBrush x:Key="ExplorerBridge.SubtleTextBrush" Color="#7F8C9B" />
+        <SolidColorBrush x:Key="ExplorerBridge.BorderBrush" Color="#33404C" />
+        <SolidColorBrush x:Key="ExplorerBridge.BorderSoftBrush" Color="#2A3540" />
+        <SolidColorBrush x:Key="ExplorerBridge.DangerBrush" Color="#FFCDD4" />
+        <SolidColorBrush x:Key="ExplorerBridge.DangerSurfaceBrush" Color="#45272B" />
 
         <DropShadowEffect x:Key="ExplorerBridge.WindowShadowEffect"
                           BlurRadius="32"
@@ -34,14 +39,14 @@
 
         <Style x:Key="ExplorerBridge.WindowTitleTextStyle" TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
-            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontSize" Value="24" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="LineHeight" Value="28" />
+            <Setter Property="LineHeight" Value="30" />
         </Style>
 
         <Style x:Key="ExplorerBridge.SectionTitleTextStyle" TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
-            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
@@ -51,23 +56,35 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
+        <Style x:Key="ExplorerBridge.BodyTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.FieldLabelTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.MutedTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
         <Style x:Key="ExplorerBridge.HeaderIconChromeStyle" TargetType="{x:Type Border}">
-            <Setter Property="Width" Value="42" />
-            <Setter Property="Height" Value="42" />
-            <Setter Property="Margin" Value="0,0,12,0" />
-            <Setter Property="Background" Value="{StaticResource ExplorerBridge.AccentSoftBrush}" />
-            <Setter Property="BorderBrush" Value="#27445F" />
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="#2E4256" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="CornerRadius" Value="14" />
         </Style>
 
         <Style x:Key="ExplorerBridge.SmallHeaderIconStyle"
                TargetType="{x:Type Border}"
                BasedOn="{StaticResource ExplorerBridge.HeaderIconChromeStyle}">
-            <Setter Property="Width" Value="34" />
-            <Setter Property="Height" Value="34" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
             <Setter Property="Margin" Value="0,0,10,0" />
-            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="CornerRadius" Value="11" />
         </Style>
 
         <Style x:Key="ExplorerBridge.HeaderImageStyle" TargetType="{x:Type Image}">
@@ -87,8 +104,8 @@
         </Style>
 
         <Style x:Key="ExplorerBridge.HeaderIconStyle" TargetType="{x:Type fa:IconBlock}">
-            <Setter Property="FontSize" Value="18" />
-            <Setter Property="Foreground" Value="#9CD0FF" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.AccentBrush}" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="TextAlignment" Value="Center" />
@@ -128,7 +145,61 @@
         <Style x:Key="ExplorerBridge.EmptyStateIconStyle"
                TargetType="{x:Type fa:IconBlock}"
                BasedOn="{StaticResource ExplorerBridge.HeaderIconStyle}">
-            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontSize" Value="28" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.CardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ExplorerBridge.BorderSoftBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SubtleCardStyle"
+               TargetType="{x:Type Border}"
+               BasedOn="{StaticResource ExplorerBridge.CardStyle}">
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.ControlBrush}" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.BadgeBorderStyle" TargetType="{x:Type Border}">
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.AccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="#264866" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SuccessBadgeBorderStyle"
+               TargetType="{x:Type Border}"
+               BasedOn="{StaticResource ExplorerBridge.BadgeBorderStyle}">
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.SuccessSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="#3B6944" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.WarningBadgeBorderStyle"
+               TargetType="{x:Type Border}"
+               BasedOn="{StaticResource ExplorerBridge.BadgeBorderStyle}">
+            <Setter Property="Background" Value="{StaticResource ExplorerBridge.WarningSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="#6A4E21" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.BadgeTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#A4D4FF" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.SuccessBadgeTextStyle"
+               TargetType="{x:Type TextBlock}"
+               BasedOn="{StaticResource ExplorerBridge.BadgeTextStyle}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.SuccessBrush}" />
+        </Style>
+
+        <Style x:Key="ExplorerBridge.WarningBadgeTextStyle"
+               TargetType="{x:Type TextBlock}"
+               BasedOn="{StaticResource ExplorerBridge.BadgeTextStyle}">
+            <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.WarningBrush}" />
         </Style>
 
         <Style x:Key="ExplorerBridge.ButtonBaseStyle" TargetType="{x:Type Button}">
@@ -136,8 +207,8 @@
             <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.TextBrush}" />
             <Setter Property="BorderBrush" Value="#4A5563" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="12,6" />
-            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="13,7" />
+            <Setter Property="MinHeight" Value="34" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
@@ -149,7 +220,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6"
+                                CornerRadius="8"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               HorizontalAlignment="Center"
@@ -158,11 +229,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#38414D" />
-                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#5B6878" />
+                                <Setter TargetName="Chrome" Property="Background" Value="#33404D" />
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#66778A" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#252B33" />
+                                <Setter TargetName="Chrome" Property="Background" Value="#24303C" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.48" />
@@ -199,8 +270,16 @@
             <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.DangerBrush}" />
         </Style>
 
+        <Style x:Key="ExplorerBridge.CompactButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource ExplorerBridge.ButtonBaseStyle}">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+
         <Style TargetType="{x:Type TextBox}">
-            <Setter Property="Height" Value="38" />
+            <Setter Property="Height" Value="40" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="BorderThickness" Value="1" />
@@ -226,6 +305,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
                                 <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource ExplorerBridge.AccentBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="#121B24" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

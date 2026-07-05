@@ -4,19 +4,50 @@
         xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
         Title="ExplorerBridge Projects"
         Icon="{StaticResource ExplorerBridge.AppIconImage}"
-        Width="900"
-        Height="620"
+        Width="960"
+        Height="660"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource ExplorerBridge.AppBackgroundBrush}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style x:Key="WorkspaceListItemStyle" TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <Border x:Name="Chrome"
+                                Padding="12"
+                                Background="{StaticResource ExplorerBridge.ControlBrush}"
+                                BorderBrush="{StaticResource ExplorerBridge.BorderSoftBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#4A6075" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource ExplorerBridge.SurfaceRaisedBrush}" />
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource ExplorerBridge.AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
     <Border Margin="16"
-            Padding="22"
+            Padding="24"
             Background="{StaticResource ExplorerBridge.SurfaceBrush}"
             BorderBrush="{StaticResource ExplorerBridge.BorderBrush}"
             BorderThickness="1"
-            CornerRadius="10">
+            CornerRadius="14">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -24,181 +55,405 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0"
-                        Margin="0,0,0,16"
-                        Orientation="Horizontal">
-                <Border Style="{StaticResource ExplorerBridge.HeaderIconChromeStyle}">
-                    <Image Source="{StaticResource ExplorerBridge.AppIconImage}"
-                           Style="{StaticResource ExplorerBridge.HeaderImageStyle}" />
-                </Border>
-                <StackPanel>
-                    <TextBlock Text="Project workspaces"
-                               Style="{StaticResource ExplorerBridge.WindowTitleTextStyle}" />
-                    <TextBlock Margin="0,4,0,0"
-                               Text="Group folders for projects and open them from the quick palette."
-                               Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal">
+                    <Border Style="{StaticResource ExplorerBridge.HeaderIconChromeStyle}">
+                        <fa:IconBlock Icon="FolderTree"
+                                      Style="{StaticResource ExplorerBridge.HeaderIconStyle}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="Project workspaces"
+                                   Style="{StaticResource ExplorerBridge.WindowTitleTextStyle}" />
+                        <TextBlock Margin="0,3,0,0"
+                                   Text="Group important folders together and open the whole workspace from ExplorerBridge."
+                                   Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+
+                <Border Grid.Column="1"
+                        Margin="0,6,0,0"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource ExplorerBridge.BadgeBorderStyle}">
+                    <TextBlock Text="{Binding Workspaces.Count, StringFormat={}{0} workspaces}"
+                               Style="{StaticResource ExplorerBridge.BadgeTextStyle}" />
+                </Border>
+            </Grid>
 
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="280" />
+                    <ColumnDefinition Width="320" />
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Grid Grid.Column="0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                <Border Grid.Column="0"
+                        Style="{StaticResource ExplorerBridge.CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                    <TextBlock Text="Projects"
-                               Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
-                    <ListBox Grid.Row="1"
-                             Margin="0,10,0,10"
-                             ItemsSource="{Binding Workspaces}"
-                             SelectedItem="{Binding SelectedWorkspace}"
-                             DisplayMemberPath="Name"
-                             Background="{StaticResource ExplorerBridge.ControlBrush}"
-                             Foreground="{StaticResource ExplorerBridge.TextBrush}"
-                             BorderBrush="{StaticResource ExplorerBridge.BorderSoftBrush}" />
-                    <StackPanel Grid.Row="2">
-                        <TextBox Text="{Binding NewWorkspaceName, UpdateSourceTrigger=PropertyChanged}" />
-                        <StackPanel Margin="0,8,0,0"
-                                    Orientation="Horizontal">
-                            <Button MinWidth="82"
-                                    Content="Add"
-                                    Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
-                                    Command="{Binding AddWorkspaceCommand}" />
-                            <Button MinWidth="82"
-                                    Margin="8,0,0,0"
-                                    Content="Remove"
-                                    Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
-                                    Command="{Binding RemoveWorkspaceCommand}" />
+                        <StackPanel Grid.Row="0"
+                                    Margin="0,0,0,14">
+                            <TextBlock Text="Workspace groups"
+                                       Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                            <TextBlock Margin="0,4,0,0"
+                                       Text="Choose a workspace to manage its folders, or start a new one below."
+                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
                         </StackPanel>
-                    </StackPanel>
-                </Grid>
 
-                <Grid Grid.Column="2">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0"
-                                   Text="Folders"
-                                   Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
-                        <StackPanel Grid.Column="1"
-                                    Orientation="Horizontal">
-                            <Button MinWidth="120"
-                                    Command="{Binding AddActiveExplorerPathCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <fa:IconBlock Icon="FolderOpen"
-                                                  Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
-                                    <TextBlock Text="Add Active Folder" />
-                                </StackPanel>
-                            </Button>
-                            <Button MinWidth="86"
-                                    Margin="8,0,0,0"
-                                    Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
-                                    Command="{Binding OpenAllCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <fa:IconBlock Icon="FolderOpen"
-                                                  Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
-                                    <TextBlock Text="Open All" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-
-                    <ItemsControl Grid.Row="1"
-                                  Margin="0,10,0,10"
-                                  ItemsSource="{Binding Paths}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Margin="0,0,0,8"
-                                        Padding="12"
-                                        Background="{StaticResource ExplorerBridge.PanelBrush}"
-                                        BorderBrush="{StaticResource ExplorerBridge.BorderSoftBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{Binding DisplayLabel}"
+                        <Grid Grid.Row="1">
+                            <ListBox Margin="0"
+                                     ItemsSource="{Binding Workspaces}"
+                                     SelectedItem="{Binding SelectedWorkspace}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ItemContainerStyle="{StaticResource WorkspaceListItemStyle}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="14"
                                                        FontWeight="SemiBold"
                                                        Foreground="{StaticResource ExplorerBridge.TextBrush}" />
                                             <TextBlock Margin="0,3,0,0"
-                                                       Text="{Binding Path}"
-                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding Paths.Count, StringFormat={}{0} folders}"
                                                        Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
+                                            <TextBlock Margin="0,3,0,0"
+                                                       Text="{Binding LastUsedDateTime, StringFormat=Last opened {0:g}, TargetNullValue=Not opened yet}"
+                                                       Foreground="{StaticResource ExplorerBridge.SubtleTextBrush}" />
                                         </StackPanel>
-                                        <StackPanel Grid.Column="1"
-                                                    Orientation="Horizontal"
-                                                    VerticalAlignment="Center">
-                                            <Button MinWidth="58"
-                                                    Height="30"
-                                                    Content="Open"
-                                                    Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
-                                                    Command="{Binding DataContext.OpenPathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}" />
-                                            <Button MinWidth="76"
-                                                    Height="30"
-                                                    Margin="8,0,0,0"
-                                                    Content="Remove"
-                                                    Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
-                                                    Command="{Binding DataContext.RemovePathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
 
-                    <Grid Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="Label"
-                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
-                            <TextBox Margin="0,4,8,0"
-                                     Text="{Binding NewPathLabel, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Folder path"
-                                       Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
-                            <TextBox Margin="0,4,8,0"
-                                     Text="{Binding NewPath, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2"
-                                    VerticalAlignment="Bottom"
-                                    Orientation="Horizontal">
-                            <Button MinWidth="72"
-                                    Content="Add"
-                                    Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
-                                    Command="{Binding AddPathCommand}" />
-                            <Button MinWidth="120"
-                                    Margin="8,0,0,0"
-                                    Content="Clean Missing"
-                                    Command="{Binding CleanMissingPathsCommand}" />
-                        </StackPanel>
+                            <Border Padding="18">
+                                <Border.Style>
+                                    <Style TargetType="{x:Type Border}" BasedOn="{StaticResource ExplorerBridge.SubtleCardStyle}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Workspaces.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                    <fa:IconBlock Icon="FolderTree"
+                                                  HorizontalAlignment="Center"
+                                                  Style="{StaticResource ExplorerBridge.EmptyStateIconStyle}" />
+                                    <TextBlock Margin="0,10,0,0"
+                                               HorizontalAlignment="Center"
+                                               Text="No workspaces yet"
+                                               Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                                    <TextBlock Margin="0,6,0,0"
+                                               HorizontalAlignment="Center"
+                                               Text="Create one below to collect the folders you reopen most often."
+                                               Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="2"
+                                Margin="0,16,0,0"
+                                Style="{StaticResource ExplorerBridge.SubtleCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="New workspace name"
+                                           Style="{StaticResource ExplorerBridge.FieldLabelTextStyle}" />
+                                <TextBox Margin="0,6,0,0"
+                                         Text="{Binding NewWorkspaceName, UpdateSourceTrigger=PropertyChanged}" />
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button MinWidth="82"
+                                            Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                                            Command="{Binding AddWorkspaceCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <fa:IconBlock Icon="Plus"
+                                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                            <TextBlock Text="Add" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button MinWidth="98"
+                                            Margin="8,0,0,0"
+                                            Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                            Command="{Binding RemoveWorkspaceCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <fa:IconBlock Icon="Xmark"
+                                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                            <TextBlock Text="Remove" />
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
                     </Grid>
-                </Grid>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Style="{StaticResource ExplorerBridge.CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding SelectedWorkspace.Name, TargetNullValue=Workspace folders}"
+                                           Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                                <TextBlock Margin="0,4,0,0"
+                                           Text="{Binding SelectedWorkspace.Paths.Count, StringFormat={}{0} folders ready to open, TargetNullValue=Select a workspace to manage its folder list.}"
+                                           Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                            </StackPanel>
+
+                            <WrapPanel Grid.Column="1"
+                                       HorizontalAlignment="Right">
+                                <Button MinWidth="152"
+                                        IsEnabled="{Binding HasSelectedWorkspace}"
+                                        Command="{Binding AddActiveExplorerPathCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <fa:IconBlock Icon="FolderOpen"
+                                                      Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                        <TextBlock Text="Use Current Folder" />
+                                    </StackPanel>
+                                </Button>
+                                <Button MinWidth="94"
+                                        Margin="8,0,0,0"
+                                        Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                                        IsEnabled="{Binding HasSelectedWorkspace}"
+                                        Command="{Binding OpenAllCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <fa:IconBlock Icon="FolderOpen"
+                                                      Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                        <TextBlock Text="Open All" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="1"
+                              Margin="0,14,0,14">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Paths}">
+                                    <ItemsControl.Style>
+                                        <Style TargetType="{x:Type ItemsControl}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Paths.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ItemsControl.Style>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,0,0,10"
+                                                    Style="{StaticResource ExplorerBridge.SubtleCardStyle}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel Grid.Column="0"
+                                                                Margin="0,0,16,0">
+                                                        <TextBlock Text="{Binding DisplayLabel}"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource ExplorerBridge.TextBrush}" />
+                                                        <TextBlock Margin="0,4,0,0"
+                                                                   Text="{Binding Path}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{StaticResource ExplorerBridge.MutedTextBrush}" />
+                                                        <WrapPanel Margin="0,8,0,0">
+                                                            <Border>
+                                                                <Border.Style>
+                                                                    <Style TargetType="{x:Type Border}" BasedOn="{StaticResource ExplorerBridge.WarningBadgeBorderStyle}">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Exists}" Value="True">
+                                                                                <Setter Property="Background" Value="{StaticResource ExplorerBridge.SuccessSurfaceBrush}" />
+                                                                                <Setter Property="BorderBrush" Value="#3B6944" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                                <TextBlock>
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource ExplorerBridge.WarningBadgeTextStyle}">
+                                                                            <Setter Property="Text" Value="Missing" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding Exists}" Value="True">
+                                                                                    <Setter Property="Foreground" Value="{StaticResource ExplorerBridge.SuccessBrush}" />
+                                                                                    <Setter Property="Text" Value="Ready" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </Border>
+                                                            <TextBlock Margin="10,3,0,0"
+                                                                       Text="{Binding AddedDateTime, StringFormat=Added {0:g}}"
+                                                                       Foreground="{StaticResource ExplorerBridge.SubtleTextBrush}" />
+                                                        </WrapPanel>
+                                                    </StackPanel>
+
+                                                    <WrapPanel Grid.Column="1"
+                                                               HorizontalAlignment="Right"
+                                                               VerticalAlignment="Center">
+                                                        <Button MinWidth="64"
+                                                                Height="30"
+                                                                Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                                                                Command="{Binding DataContext.OpenPathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <fa:IconBlock Icon="FolderOpen"
+                                                                              Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                                                <TextBlock Text="Open" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button MinWidth="82"
+                                                                Height="30"
+                                                                Margin="8,0,0,0"
+                                                                Style="{StaticResource ExplorerBridge.DangerButtonStyle}"
+                                                                Command="{Binding DataContext.RemovePathCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <fa:IconBlock Icon="Xmark"
+                                                                              Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                                                <TextBlock Text="Remove" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </WrapPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <Border Padding="22">
+                                <Border.Style>
+                                    <Style TargetType="{x:Type Border}" BasedOn="{StaticResource ExplorerBridge.SubtleCardStyle}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasSelectedWorkspace}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                    <fa:IconBlock Icon="FolderOpen"
+                                                  HorizontalAlignment="Center"
+                                                  Style="{StaticResource ExplorerBridge.EmptyStateIconStyle}" />
+                                    <TextBlock Margin="0,10,0,0"
+                                               HorizontalAlignment="Center"
+                                               Text="Select a workspace"
+                                               Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                                    <TextBlock Margin="0,6,0,0"
+                                               HorizontalAlignment="Center"
+                                               Text="Pick a workspace on the left to view or edit its folders."
+                                               Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Padding="22">
+                                <Border.Style>
+                                    <Style TargetType="{x:Type Border}" BasedOn="{StaticResource ExplorerBridge.SubtleCardStyle}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding HasSelectedWorkspace}" Value="True" />
+                                                    <Condition Binding="{Binding Paths.Count}" Value="0" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                    <fa:IconBlock Icon="FolderOpen"
+                                                  HorizontalAlignment="Center"
+                                                  Style="{StaticResource ExplorerBridge.EmptyStateIconStyle}" />
+                                    <TextBlock Margin="0,10,0,0"
+                                               HorizontalAlignment="Center"
+                                               Text="No folders in this workspace"
+                                               Style="{StaticResource ExplorerBridge.SectionTitleTextStyle}" />
+                                    <TextBlock Margin="0,6,0,0"
+                                               HorizontalAlignment="Center"
+                                               Text="Add a folder path below or pull in the current Explorer folder."
+                                               Style="{StaticResource ExplorerBridge.CaptionTextStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="2"
+                                Style="{StaticResource ExplorerBridge.SubtleCardStyle}"
+                                IsEnabled="{Binding HasSelectedWorkspace}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0"
+                                            Margin="0,0,10,0">
+                                    <TextBlock Text="Folder label"
+                                               Style="{StaticResource ExplorerBridge.FieldLabelTextStyle}" />
+                                    <TextBox Margin="0,6,0,0"
+                                             Text="{Binding NewPathLabel, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1"
+                                            Margin="0,0,10,0">
+                                    <TextBlock Text="Folder path"
+                                               Style="{StaticResource ExplorerBridge.FieldLabelTextStyle}" />
+                                    <TextBox Margin="0,6,0,0"
+                                             Text="{Binding NewPath, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+
+                                <WrapPanel Grid.Column="2"
+                                           VerticalAlignment="Bottom">
+                                    <Button MinWidth="98"
+                                            Style="{StaticResource ExplorerBridge.PrimaryButtonStyle}"
+                                            Command="{Binding AddPathCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <fa:IconBlock Icon="Plus"
+                                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                            <TextBlock Text="Add Folder" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button MinWidth="112"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding CleanMissingPathsCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <fa:IconBlock Icon="ArrowsRotate"
+                                                          Style="{StaticResource ExplorerBridge.ButtonIconStyle}" />
+                                            <TextBlock Text="Clean Missing" />
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
             </Grid>
 
             <Grid Grid.Row="2" Margin="0,16,0,0">
@@ -206,12 +461,14 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+
                 <TextBlock Grid.Column="0"
                            VerticalAlignment="Center"
                            Text="{Binding StatusText}"
                            Foreground="{StaticResource ExplorerBridge.AccentBrush}" />
+
                 <Button Grid.Column="1"
-                        MinWidth="82"
+                        MinWidth="88"
                         Click="Close_Click">
                     <StackPanel Orientation="Horizontal">
                         <fa:IconBlock Icon="Xmark"
